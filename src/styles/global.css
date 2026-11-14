@@ -1,7 +1,9 @@
 @import "./tokens.css";
 @import "./layout.css";
 
-/* Reset & Box Sizing */
+/* ==========================================================================
+   RESET & DASAR
+   ========================================================================== */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -16,7 +18,7 @@ html {
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--color-background);
-  color: var(--color-text);
+  color: var(--color-text-main);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
@@ -38,58 +40,167 @@ body {
   flex: 1;
 }
 
-/* Typography */
+/* ==========================================================================
+   TIPOGRAFI FORMAL INSTITUSI
+   ========================================================================== */
 h1, h2, h3, h4, h5, h6 {
-  color: var(--color-primary-deep);
+  color: var(--color-primary-dark);
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
-h1 { font-size: 2.25rem; }
-h2 { font-size: 1.75rem; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.625rem; }
 h3 { font-size: 1.25rem; }
+h4 { font-size: 1.05rem; }
+
+@media (min-width: 768px) {
+  h1 { font-size: 2.35rem; }
+  h2 { font-size: 1.8rem; }
+  h3 { font-size: 1.35rem; }
+}
 
 p {
-  color: var(--color-text);
+  color: var(--color-text-main);
+  font-size: 0.95rem;
+  line-height: 1.65;
 }
 
 .text-muted {
-  color: var(--color-muted);
+  color: var(--color-text-muted);
 }
 
-/* Header Styles */
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-yellow {
+  color: var(--color-accent-yellow);
+}
+
+.text-pink {
+  color: var(--color-accent-pink);
+}
+
+/* ==========================================================================
+   TOP BAR RESMI KEMENTERIAN / LEMBAGA
+   ========================================================================== */
+.institutional-topbar {
+  background-color: var(--color-primary-darker);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.institutional-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--space-20);
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.topbar-badge {
+  background-color: var(--color-accent-yellow);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  text-transform: uppercase;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.topbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .topbar-right {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   HEADER & NAVBAR (PERPADUAN HIJAU DOMINAN + AKSEN KUNING + PINK)
+   ========================================================================== */
 .app-header {
-  background-color: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-primary-dark);
+  color: #FFFFFF;
   position: sticky;
   top: 0;
   z-index: 100;
-  transition: box-shadow var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Garis Harmonis Brand (Hijau - Kuning - Pink) */
+.brand-accent-line {
+  height: 4px;
+  width: 100%;
+  display: flex;
+}
+
+.accent-segment-green {
+  flex: 3;
+  background-color: var(--color-primary);
+}
+
+.accent-segment-yellow {
+  flex: 2;
+  background-color: var(--color-accent-yellow);
+}
+
+.accent-segment-pink {
+  flex: 1.5;
+  background-color: var(--color-accent-pink);
 }
 
 .header-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 72px;
+  height: 82px;
 }
 
-.brand-logo {
+.brand-identity {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
   text-decoration: none;
+  color: inherit;
 }
 
-.brand-icon {
-  font-size: 1.75rem;
-  background: var(--color-primary-light);
-  padding: 6px;
-  border-radius: 10px;
-  line-height: 1;
+.brand-emblem {
+  width: 48px;
+  height: 48px;
+  background-color: #FFFFFF;
+  border: 2px solid var(--color-accent-yellow);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
 }
 
 .brand-text {
@@ -97,27 +208,26 @@ p {
   flex-direction: column;
 }
 
-.brand-title {
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: var(--color-primary-deep);
+.brand-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #FFFFFF;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
-.brand-badge {
+.brand-sub {
   font-size: 0.75rem;
-  color: var(--color-primary);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  color: var(--color-accent-yellow-light);
+  font-weight: 500;
 }
 
-/* Desktop Nav */
+/* Desktop Navigation */
 .desktop-nav {
   display: none;
 }
 
-@media (min-width: 860px) {
+@media (min-width: 960px) {
   .desktop-nav {
     display: block;
   }
@@ -126,33 +236,35 @@ p {
 .nav-list {
   display: flex;
   list-style: none;
-  gap: var(--space-8);
+  gap: 6px;
   align-items: center;
 }
 
 .nav-link {
-  display: inline-block;
-  padding: 8px 16px;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--color-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
   text-decoration: none;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-sm);
   transition: all var(--transition-fast);
+  border-bottom: 2px solid transparent;
 }
 
 .nav-link:hover {
-  color: var(--color-primary);
-  background-color: var(--color-primary-light);
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
 .nav-link.active {
-  color: var(--color-primary);
-  background-color: var(--color-primary-light);
-  font-weight: 600;
+  color: #FFFFFF;
+  background-color: rgba(0, 0, 0, 0.22);
+  border-bottom-color: var(--color-accent-yellow);
 }
 
-/* Header Actions */
 .header-actions {
   display: flex;
   align-items: center;
@@ -163,17 +275,17 @@ p {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-sm);
   font-size: 1.25rem;
-  color: var(--color-text);
+  color: #FFFFFF;
   cursor: pointer;
 }
 
-@media (min-width: 860px) {
+@media (min-width: 960px) {
   .mobile-toggle {
     display: none;
   }
@@ -181,394 +293,797 @@ p {
 
 /* Mobile Nav Drawer */
 .mobile-nav-drawer {
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-primary-dark);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
   padding: var(--space-16);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .mobile-nav-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: 4px;
 }
 
 .mobile-link {
-  display: block;
-  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
   text-decoration: none;
-  color: var(--color-text);
-  font-weight: 500;
-  border-radius: var(--radius-field);
-  transition: background var(--transition-fast);
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
 }
 
 .mobile-link:hover, .mobile-link.active {
-  background-color: var(--color-primary-light);
-  color: var(--color-primary);
-  font-weight: 600;
+  background-color: rgba(0, 0, 0, 0.25);
+  color: var(--color-accent-yellow);
 }
 
 .mobile-cta-item {
   margin-top: var(--space-8);
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-12);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-/* Buttons */
+/* ==========================================================================
+   BUTTONS (TOMBOL RESMI & KONSISTEN)
+   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 20px;
-  font-size: 0.9375rem;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 0.92rem;
   font-weight: 600;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-sm);
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
   transition: all var(--transition-fast);
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-accent-yellow);
   outline-offset: 2px;
 }
 
 .btn-primary {
   background-color: var(--color-primary);
   color: #FFFFFF;
+  border-color: var(--color-primary);
 }
 
 .btn-primary:hover {
   background-color: var(--color-primary-hover);
-  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary-hover);
   color: #FFFFFF;
-  text-decoration: none;
 }
 
-.btn-cta {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #0F6B48 100%);
+.btn-accent {
+  background-color: var(--color-accent-yellow);
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(22, 132, 91, 0.25);
+  border-color: var(--color-accent-yellow);
 }
 
-.btn-cta:hover {
-  background: linear-gradient(135deg, var(--color-primary-hover) 0%, #0A5337 100%);
+.btn-accent:hover {
+  background-color: var(--color-accent-yellow-hover);
   color: #FFFFFF;
-  text-decoration: none;
-  transform: translateY(-1px);
+}
+
+.btn-pink {
+  background-color: var(--color-accent-pink-surface);
+  color: var(--color-accent-pink);
+  border-color: var(--color-accent-pink-border);
+}
+
+.btn-pink:hover {
+  background-color: var(--color-accent-pink);
+  color: #FFFFFF;
 }
 
 .btn-secondary {
   background-color: var(--color-surface);
   color: var(--color-primary);
-  border-color: var(--color-border);
+  border-color: var(--color-primary);
 }
 
 .btn-secondary:hover {
   background-color: var(--color-primary-light);
-  border-color: var(--color-primary);
-  text-decoration: none;
+  color: var(--color-primary-hover);
 }
 
-/* Badges */
-.badge-demo {
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-text-main);
+  border-color: var(--color-border);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-border);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.btn-lg {
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   ICON BOX & VISUAL ANCHORS
+   ========================================================================== */
+.icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background-color: var(--color-accent-yellow-light);
-  color: #8C5E03;
-  border: 1px solid rgba(245, 200, 76, 0.4);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  padding: 4px 12px;
-  border-radius: var(--radius-badge);
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.badge-category {
-  display: inline-block;
+.icon-box-green {
   background-color: var(--color-primary-light);
-  color: var(--color-primary-deep);
-  font-size: 0.75rem;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-border);
+}
+
+.icon-box-yellow {
+  background-color: var(--color-accent-yellow-light);
+  color: var(--color-accent-yellow-text);
+  border: 1px solid var(--color-accent-yellow-border);
+}
+
+.icon-box-pink {
+  background-color: var(--color-accent-pink-surface);
+  color: var(--color-accent-pink);
+  border: 1px solid var(--color-accent-pink-border);
+}
+
+/* ==========================================================================
+   BADGES (HIJAU, KUNING & SOFT PINK)
+   ========================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 3px 10px;
-  border-radius: var(--radius-badge);
-  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  line-height: 1.3;
+}
+
+.badge-official {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  border: 1px solid var(--color-primary-border);
+}
+
+.badge-accent {
+  background-color: var(--color-accent-yellow-light);
+  color: var(--color-accent-yellow-text);
+  border: 1px solid var(--color-accent-yellow-border);
+}
+
+.badge-pink {
+  background-color: var(--color-accent-pink-surface);
+  color: var(--color-accent-pink-text);
+  border: 1px solid var(--color-accent-pink-border);
 }
 
 /* Status Badges */
 .status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 6px 14px;
-  border-radius: var(--radius-badge);
-  font-size: 0.875rem;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 0.82rem;
   font-weight: 600;
+  border: 1px solid transparent;
 }
 
 .badge-process {
   background-color: var(--status-process-bg);
   color: var(--status-process-text);
-  border: 1px solid rgba(245, 200, 76, 0.3);
+  border-color: var(--status-process-border);
 }
 
 .badge-repair {
   background-color: var(--status-repair-bg);
   color: var(--status-repair-text);
-  border: 1px solid rgba(242, 166, 199, 0.4);
+  border-color: var(--status-repair-border);
 }
 
 .badge-accepted {
   background-color: var(--status-accepted-bg);
   color: var(--status-accepted-text);
-  border: 1px solid rgba(22, 132, 91, 0.3);
+  border-color: var(--status-accepted-border);
 }
 
 .badge-rejected {
   background-color: var(--status-rejected-bg);
   color: var(--status-rejected-text);
-  border: 1px solid var(--color-border);
+  border-color: var(--status-rejected-border);
 }
 
-/* Cards */
+/* ==========================================================================
+   KARTU & PANEL DENGAN COLOR-CODED ACCENT TOPS
+   ========================================================================== */
 .card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-md);
   padding: var(--space-24);
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  box-shadow: var(--shadow-card);
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+.card-top-green {
+  border-top: 4px solid var(--color-primary);
 }
 
-/* Form field inputs */
+.card-top-yellow {
+  border-top: 4px solid var(--color-accent-yellow);
+}
+
+.card-top-pink {
+  border-top: 4px solid var(--color-accent-pink);
+}
+
+.box-highlight-yellow {
+  background-color: var(--color-accent-yellow-light);
+  border: 1px solid var(--color-accent-yellow-border);
+  border-left: 4px solid var(--color-accent-yellow);
+  padding: var(--space-16);
+  border-radius: var(--radius-sm);
+}
+
+.box-highlight-pink {
+  background-color: var(--color-accent-pink-light);
+  border: 1px solid var(--color-accent-pink-border);
+  border-left: 4px solid var(--color-accent-pink);
+  padding: var(--space-16);
+  border-radius: var(--radius-sm);
+}
+
+.box-highlight-green {
+  background-color: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
+  border-left: 4px solid var(--color-primary);
+  padding: var(--space-16);
+  border-radius: var(--radius-sm);
+}
+
+/* ==========================================================================
+   FORM CONTROLS
+   ========================================================================== */
+.form-section {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-24);
+  margin-bottom: var(--space-24);
+}
+
+.form-section-title {
+  font-size: 1.15rem;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-section-desc {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-20);
+  border-bottom: 1px solid var(--color-border-light);
+  padding-bottom: var(--space-12);
+}
+
+.form-group {
+  margin-bottom: var(--space-16);
+}
+
+.form-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  margin-bottom: 6px;
+}
+
+.form-label .required {
+  color: var(--color-error);
+  margin-left: 3px;
+}
+
+.form-helper {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+}
+
+.form-error {
+  font-size: 0.8rem;
+  color: var(--color-error);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
 .input-field {
   width: 100%;
   padding: 10px 14px;
   font-size: 0.9375rem;
   font-family: inherit;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-sm);
   background-color: var(--color-surface);
-  color: var(--color-text);
-  outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  color: var(--color-text-main);
+  transition: border-color var(--transition-fast);
 }
 
 .input-field:focus {
-  border-color: var(--color-border-focus);
-  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.15);
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(21, 94, 56, 0.15);
 }
 
-/* Section formatting */
-.section-padding {
+.input-field.input-error {
+  border-color: var(--color-error);
+  background-color: var(--color-error-light);
+}
+
+select.input-field {
+  cursor: pointer;
+}
+
+textarea.input-field {
+  resize: vertical;
+  min-height: 84px;
+}
+
+/* ==========================================================================
+   TABEL RESMI INSTITUSI
+   ========================================================================== */
+.table-official {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.table-official th {
+  background-color: var(--color-primary-surface);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--color-primary-border);
+}
+
+.table-official td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border-light);
+  color: var(--color-text-main);
+  vertical-align: middle;
+}
+
+.table-official tr:nth-child(even) td {
+  background-color: var(--color-surface-subtle);
+}
+
+/* ==========================================================================
+   SECTIONS & HERO FORMAL
+   ========================================================================== */
+.section {
   padding: var(--space-48) 0;
 }
 
-.section-light {
-  background-color: #FFFFFF;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+.section-alt {
+  background-color: var(--color-surface-subtle);
+  border-top: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.section-soft-pink {
+  background-color: var(--color-accent-pink-light);
+  border-top: 1px solid var(--color-accent-pink-border);
+  border-bottom: 1px solid var(--color-accent-pink-border);
+}
+
+.section-soft-yellow {
+  background-color: var(--color-accent-yellow-surface);
+  border-top: 1px solid var(--color-accent-yellow-border);
+  border-bottom: 1px solid var(--color-accent-yellow-border);
 }
 
 .section-header {
   text-align: center;
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto var(--space-32) auto;
+}
+
+.section-header-tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-8);
 }
 
 .section-header h2 {
   margin-bottom: var(--space-8);
 }
 
-/* Hero Section */
-.hero-section {
-  padding: var(--space-64) 0 var(--space-48) 0;
-  background: radial-gradient(circle at 80% 20%, rgba(242, 166, 199, 0.15), transparent 40%),
-              radial-gradient(circle at 10% 80%, rgba(245, 200, 76, 0.15), transparent 40%),
-              var(--color-background);
+/* Institutional Hero Banner with Photo Background & Blur Overlay */
+.hero-official {
+  position: relative;
+  border-bottom: 1px solid var(--color-primary-border);
+  padding: calc(var(--space-48) + var(--space-12)) 0;
+  overflow: hidden;
+  background-color: #0f2e1e;
 }
 
-.hero-content {
-  max-width: 760px;
-  margin: 0 auto;
-  text-align: center;
+.hero-bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('/hero-school.jpg');
+  background-position: center 30%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(4px);
+  transform: scale(1.05); /* mencegah tepi blur terlihat putih */
+  opacity: 0.28;
+  z-index: 1;
 }
 
-.hero-title {
-  margin-top: var(--space-16);
-  margin-bottom: var(--space-8);
-  font-size: clamp(2rem, 4vw + 1rem, 3rem);
+.hero-bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(240, 253, 244, 0.92) 55%,
+    rgba(254, 242, 242, 0.90) 100%
+  );
+  backdrop-filter: blur(2px);
+  z-index: 2;
 }
 
-.hero-subtitle {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-primary);
+.hero-official .container {
+  position: relative;
+  z-index: 3;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-32);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+.hero-notice-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-accent-yellow-light);
+  border: 1px solid var(--color-accent-yellow-border);
+  color: var(--color-accent-yellow-text);
+  padding: 5px 12px;
+  border-radius: var(--radius-xs);
+  font-size: 0.84rem;
+  font-weight: 700;
   margin-bottom: var(--space-16);
 }
 
+.hero-official h1 {
+  margin-bottom: var(--space-12);
+  color: var(--color-primary-dark);
+}
+
 .hero-desc {
-  font-size: 1.125rem;
-  color: var(--color-muted);
-  max-width: 620px;
-  margin: 0 auto var(--space-32) auto;
+  font-size: 1.05rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-24);
+  line-height: 1.6;
 }
 
 .hero-actions {
   display: flex;
-  gap: var(--space-16);
-  justify-content: center;
+  gap: var(--space-12);
   flex-wrap: wrap;
 }
 
-/* Info Cards */
-.info-card {
-  text-align: center;
-  padding: var(--space-32) var(--space-24);
-}
-
-.info-icon {
-  font-size: 2.5rem;
-  margin-bottom: var(--space-16);
-  background: var(--color-primary-light);
-  width: 64px;
-  height: 64px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 16px;
-}
-
-.info-card h3 {
-  margin-bottom: var(--space-8);
-}
-
-/* Steps Flow */
-.steps-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-20);
-  margin-top: var(--space-24);
-}
-
-.step-item {
-  background: var(--color-background);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-card);
+/* Official Notice Card inside Hero */
+.hero-notice-card {
+  background-color: #FFFFFF;
+  border: 2px solid var(--color-primary-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
   padding: var(--space-24);
-  text-align: center;
-  position: relative;
+  box-shadow: var(--shadow-sm);
 }
 
-.step-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
+.hero-notice-title {
+  font-size: 1.05rem;
   font-weight: 700;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-12);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  padding-bottom: var(--space-8);
+}
+
+.hero-notice-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  font-size: 0.9rem;
+}
+
+.hero-notice-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   ALUR PENDAFTARAN FORMAL (STEPS)
+   ========================================================================== */
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-16);
+}
+
+@media (min-width: 640px) {
+  .steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .steps-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.step-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-20);
+  display: flex;
+  flex-direction: column;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: var(--space-12);
 }
 
-.step-label {
-  font-weight: 600;
-  color: var(--color-primary-deep);
+.step-badge-green {
+  background-color: var(--color-primary-dark);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
 }
 
-/* Placeholder Page Cards */
-.placeholder-page-card {
-  max-width: 800px;
-  margin: 0 auto;
+.step-badge-yellow {
+  background-color: var(--color-accent-yellow);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
 }
 
-.placeholder-page-card h1 {
-  margin: var(--space-12) 0;
+.step-badge-pink {
+  background-color: var(--color-accent-pink);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
 }
 
-.placeholder-info-box {
-  margin-top: var(--space-24);
-  background-color: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  padding: var(--space-20);
-  border-radius: var(--radius-card);
-}
-
-.placeholder-info-box ul {
-  margin: var(--space-12) 0 var(--space-12) var(--space-20);
-}
-
-.placeholder-info-box li {
+.step-card h3 {
+  font-size: 1.05rem;
   margin-bottom: var(--space-8);
+  color: var(--color-primary-dark);
 }
 
-.note-text {
-  font-size: 0.875rem;
-  color: var(--color-muted);
+.step-card p {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin-top: auto;
 }
 
-/* Footer Styles */
+/* ==========================================================================
+   BUKTI PENDAFTARAN / TANDA TERIMA CETAK
+   ========================================================================== */
+.receipt-paper {
+  background-color: #FFFFFF;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-32);
+  margin-top: var(--space-24);
+  position: relative;
+}
+
+.receipt-letterhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--color-primary-dark);
+  padding-bottom: var(--space-16);
+  margin-bottom: var(--space-20);
+}
+
+.receipt-org-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+  text-transform: uppercase;
+}
+
+.receipt-doc-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: var(--space-20);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary-dark);
+}
+
+.receipt-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-12);
+  font-size: 0.92rem;
+  margin-bottom: var(--space-24);
+}
+
+@media (min-width: 640px) {
+  .receipt-grid {
+    grid-template-columns: 140px 1fr;
+  }
+}
+
+.receipt-label {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.receipt-value {
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+/* ==========================================================================
+   FOOTER RESMI (DENGAN AKSEN TRINITI WARNA)
+   ========================================================================== */
 .app-footer {
-  background-color: var(--color-primary-deep);
+  background-color: var(--color-primary-dark);
   color: #FFFFFF;
   margin-top: auto;
 }
 
-.footer-container {
+.footer-top {
+  padding: var(--space-48) 0;
+}
+
+.footer-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-32);
-  padding-top: var(--space-48);
-  padding-bottom: var(--space-40);
 }
 
 @media (min-width: 768px) {
-  .footer-container {
-    grid-template-columns: 1.5fr 1fr;
+  .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1.2fr;
   }
 }
 
-.footer-brand .footer-logo {
-  font-size: 1.25rem;
-  font-weight: 700;
-  display: block;
-  margin-bottom: var(--space-8);
-}
-
-.footer-desc {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  max-width: 480px;
-  margin-top: var(--space-12);
-}
-
-.footer-contact h4 {
+.footer-col h4 {
   color: var(--color-accent-yellow);
-  margin-bottom: var(--space-12);
-  font-size: 1.1rem;
+  font-size: 1rem;
+  margin-bottom: var(--space-16);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: var(--space-8);
 }
 
-.footer-contact p {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.875rem;
-  margin-bottom: var(--space-8);
+.footer-col p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: color var(--transition-fast);
+}
+
+.footer-links a:hover {
+  color: var(--color-accent-yellow);
 }
 
 .footer-bottom {
+  background-color: var(--color-primary-darker);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding: var(--space-16) 0;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65);
   text-align: center;
+}
+
+/* ==========================================================================
+   PRINT MEDIA STYLES
+   ========================================================================== */
+@media print {
+  .institutional-topbar,
+  .app-header,
+  .app-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body, .main-content {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .receipt-paper {
+    border: 1px solid #000000 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
 }

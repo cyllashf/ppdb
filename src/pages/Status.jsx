@@ -1,57 +1,299 @@
+// src/pages/Status.jsx
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { INSTITUTION, SAMPLE_APPLICANTS } from '../data/dummyData';
+import {
+  IconSearch,
+  IconCheckCircle,
+  IconAlertCircle,
+  IconClock,
+  IconPrinter,
+  IconPhone,
+  IconSparkles,
+  IconFileText,
+} from '../components/Icons';
 
 const Status = () => {
   const [keyword, setKeyword] = useState('');
+  const [searchedApplicant, setSearchedApplicant] = useState(null);
+  const [hasSearched, setHasSearched] = useState(false);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!keyword.trim()) return;
+
+    const query = keyword.trim().toLowerCase();
+    const found = SAMPLE_APPLICANTS.find(
+      (a) => a.id.toLowerCase() === query || a.studentName.toLowerCase().includes(query)
+    );
+
+    setSearchedApplicant(found || null);
+    setHasSearched(true);
+  };
+
+  const handleQuickFill = (id) => {
+    setKeyword(id);
+    const found = SAMPLE_APPLICANTS.find((a) => a.id === id);
+    setSearchedApplicant(found || null);
+    setHasSearched(true);
+  };
+
+  const renderBadge = (status) => {
+    switch (status) {
+      case 'Diterima':
+        return (
+          <span className="status-badge badge-accepted">
+            <IconCheckCircle size={14} color="var(--color-primary)" />
+            <span>Diterima (Lolos Seleksi)</span>
+          </span>
+        );
+      case 'Perlu Perbaikan':
+        return (
+          <span className="status-badge badge-repair">
+            <IconAlertCircle size={14} color="var(--color-accent-pink)" />
+            <span>Perlu Perbaikan Berkas</span>
+          </span>
+        );
+      case 'Tidak Diterima':
+        return (
+          <span className="status-badge badge-rejected">
+            <span>Belum Diterima</span>
+          </span>
+        );
+      case 'Diproses':
+      default:
+        return (
+          <span className="status-badge badge-process">
+            <IconClock size={14} color="var(--color-accent-yellow-text)" />
+            <span>Sedang Diproses (Verifikasi)</span>
+          </span>
+        );
+    }
+  };
 
   return (
-    <div className="page-container section-padding">
-      <div className="container">
-        <div className="card placeholder-page-card">
-          <div className="badge-demo">Demo / Simulasi Tahap 1</div>
-          <h1>Cek Status Pendaftaran</h1>
+    <div className="page-container section">
+      <div className="container-narrow">
+        <div className="section-header" style={{ marginBottom: 'var(--space-28)' }}>
+          <span className="section-header-tag text-primary">Layanan Mandiri</span>
+          <h2>Pemeriksaan Status Pendaftaran PPDB</h2>
           <p className="text-muted">
-            Lacak kemajuan berkas dan hasil seleksi pendaftaran peserta didik baru.
+            Masukkan Nomor Pendaftaran resmi atau nama lengkap calon santri untuk melihat status verifikasi berkas dan hasil seleksi penerimaan.
           </p>
-          
-          <div className="status-search-preview" style={{ margin: 'var(--space-24) 0' }}>
-            <div style={{ display: 'flex', gap: 'var(--space-8)', maxWidth: '500px' }}>
-              <input
-                type="text"
-                placeholder="Contoh: RAFI-2026-00124"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                className="input-field"
-                style={{ flex: 1 }}
-              />
-              <button 
-                type="button" 
-                className="btn btn-primary"
-                onClick={() => alert('Fitur pencarian status aktif penuh akan diimplementasikan pada Fase 4 dengan dataset demo.')}
+        </div>
+
+        {/* Kotak Pencarian Nomor Pendaftaran */}
+        <div className="card card-top-green" style={{ marginBottom: 'var(--space-28)' }}>
+          <form onSubmit={handleSearch}>
+            <div className="form-group" style={{ marginBottom: 'var(--space-12)' }}>
+              <label htmlFor="searchKeyword" className="form-label">
+                Nomor Pendaftaran Santri:
+              </label>
+              <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
+                <input
+                  id="searchKeyword"
+                  type="text"
+                  placeholder="Contoh: RAFI-2026-00124 atau Ahmad Rayyan"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  className="input-field"
+                  style={{ flex: 1, minWidth: '240px' }}
+                />
+                <button type="submit" className="btn btn-primary">
+                  <IconSearch size={18} />
+                  <span>Cari Data Santri</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          {/* Quick Demo Chips (Tri-Color Demo Buttons) */}
+          <div style={{ borderTop: '1px solid var(--color-border-light)', paddingTop: 'var(--space-12)', fontSize: '0.82rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+              <IconSparkles size={14} color="var(--color-accent-yellow)" />
+              <span className="text-muted">Pilih contoh nomor pendaftaran untuk menguji variasi status:</span>
+            </div>
+            <div style={{ display: 'inline-flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="badge badge-official"
+                style={{ cursor: 'pointer', border: '1px solid var(--color-primary)' }}
+                onClick={() => handleQuickFill('RAFI-2026-00124')}
               >
-                Cek Status
+                RAFI-2026-00124 (Status Hijau: Diterima)
+              </button>
+              <button
+                type="button"
+                className="badge badge-accent"
+                style={{ cursor: 'pointer', border: '1px solid var(--color-accent-yellow)' }}
+                onClick={() => handleQuickFill('RAFI-2026-00125')}
+              >
+                RAFI-2026-00125 (Status Kuning: Diproses)
+              </button>
+              <button
+                type="button"
+                className="badge badge-pink"
+                style={{ cursor: 'pointer', border: '1px solid var(--color-accent-pink)' }}
+                onClick={() => handleQuickFill('RAFI-2026-00126')}
+              >
+                RAFI-2026-00126 (Status Pink: Perlu Perbaikan)
               </button>
             </div>
-            <p className="note-text" style={{ marginTop: 'var(--space-8)' }}>
-              💡 Gunakan nomor dummy contoh: <code>RAFI-2026-00124</code> (Fitur aktif pada Fase 4).
-            </p>
           </div>
+        </div>
 
-          <div className="placeholder-info-box">
-            <h3>Status yang Akan Tersedia:</h3>
-            <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap', marginTop: 'var(--space-8)' }}>
-              <span className="status-badge badge-process">🟡 Diproses</span>
-              <span className="status-badge badge-repair">🌸 Perlu Perbaikan</span>
-              <span className="status-badge badge-accepted">🟢 Diterima</span>
-              <span className="status-badge badge-rejected">⚪ Tidak Diterima</span>
+        {/* Hasil Pencarian Formal */}
+        {hasSearched && (
+          searchedApplicant ? (
+            <div className={`card ${
+              searchedApplicant.status === 'Diterima' ? 'card-top-green' :
+              searchedApplicant.status === 'Perlu Perbaikan' ? 'card-top-pink' :
+              'card-top-yellow'
+            }`} style={{ padding: 'var(--space-32)' }}>
+              {/* Header Hasil */}
+              <div className="flex-between" style={{ borderBottom: '2px solid var(--color-primary-dark)', paddingBottom: 'var(--space-16)', marginBottom: 'var(--space-20)', flexWrap: 'wrap', gap: 'var(--space-12)' }}>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Lembar Status Pendaftaran • {INSTITUTION.fullName}
+                  </div>
+                  <h3 style={{ fontSize: '1.35rem', marginTop: '4px' }}>{searchedApplicant.studentName}</h3>
+                </div>
+                <div>{renderBadge(searchedApplicant.status)}</div>
+              </div>
+
+              {/* Rincian Data Santri */}
+              <div className="receipt-grid" style={{ marginBottom: 'var(--space-20)' }}>
+                <div className="receipt-label">No. Pendaftaran</div>
+                <div className="receipt-value" style={{ fontFamily: 'monospace', fontSize: '1.05rem', color: 'var(--color-primary-dark)' }}>
+                  {searchedApplicant.id}
+                </div>
+
+                <div className="receipt-label">Jenjang Kelas</div>
+                <div className="receipt-value">{searchedApplicant.program}</div>
+
+                <div className="receipt-label">NIK Santri</div>
+                <div className="receipt-value">{searchedApplicant.nik}</div>
+
+                <div className="receipt-label">Tempat, Tgl Lahir</div>
+                <div className="receipt-value">{searchedApplicant.birthPlace}, {searchedApplicant.birthDate}</div>
+
+                <div className="receipt-label">Orang Tua / Wali</div>
+                <div className="receipt-value">{searchedApplicant.parentName}</div>
+
+                <div className="receipt-label">Tanggal Masuk</div>
+                <div className="receipt-value">{searchedApplicant.registrationDate}</div>
+              </div>
+
+              {/* Catatan Resmi Panitia (Color coded box) */}
+              <div className={
+                searchedApplicant.status === 'Diterima' ? 'box-highlight-green' :
+                searchedApplicant.status === 'Perlu Perbaikan' ? 'box-highlight-pink' :
+                'box-highlight-yellow'
+              } style={{ marginBottom: 'var(--space-24)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <IconAlertCircle size={18} color="currentColor" />
+                  <strong>Catatan Panitia PPDB:</strong>
+                </div>
+                <p style={{ margin: 0, fontSize: '0.92rem' }}>
+                  {searchedApplicant.statusNote}
+                </p>
+              </div>
+
+              {/* Status Kelengkapan Dokumen */}
+              <div style={{ marginBottom: 'var(--space-28)' }}>
+                <h4 style={{ marginBottom: 'var(--space-12)', fontSize: '0.95rem' }}>
+                  Verifikasi Berkas Administrasi:
+                </h4>
+                <div className="table-responsive">
+                  <table className="table-official">
+                    <thead>
+                      <tr>
+                        <th>Dokumen Persyaratan</th>
+                        <th>Status Pemeriksaan Panitia</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {searchedApplicant.documents.map((doc, idx) => (
+                        <tr key={idx}>
+                          <td><strong>{doc.name}</strong></td>
+                          <td>
+                            <span style={{
+                              fontWeight: 600,
+                              color: doc.status.includes('Lengkap') ? 'var(--color-primary)' :
+                                     doc.status.includes('Perlu') ? 'var(--color-accent-pink)' :
+                                     'var(--color-accent-yellow-text)'
+                            }}>
+                              {doc.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Aksi */}
+              <div className="flex-between no-print" style={{ borderTop: '1px solid var(--color-border-light)', paddingTop: 'var(--space-16)', flexWrap: 'wrap', gap: 'var(--space-12)' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => window.print()}
+                >
+                  <IconPrinter size={18} />
+                  <span>Cetak Keterangan Status (PDF)</span>
+                </button>
+
+                <div style={{ display: 'flex', gap: 'var(--space-8)' }}>
+                  <a
+                    href={`https://wa.me/6281234567890?text=Assalamu'alaikum%20Panitia%20PPDB%20RA%20Fithrah%20Insani,%20saya%20ingin%20konfirmasi%20pendaftaran%20nomor%20${searchedApplicant.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-outline"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      alert('Simulasi: Menghubungi sekretariat PPDB RA. Fithrah Insani via WhatsApp.');
+                    }}
+                  >
+                    <IconPhone size={18} color="var(--color-primary)" />
+                    <span>Hubungi Sekretariat (Simulasi)</span>
+                  </a>
+                  <Link to="/" className="btn btn-primary">
+                    Kembali ke Beranda
+                  </Link>
+                </div>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="card" style={{ textAlign: 'center', padding: 'var(--space-40) var(--space-20)' }}>
+              <div className="icon-box icon-box-green" style={{ width: '56px', height: '56px', margin: '0 auto var(--space-12) auto' }}>
+                <IconSearch size={28} />
+              </div>
+              <h3 style={{ marginBottom: 'var(--space-8)' }}>Data Pendaftaran Tidak Ditemukan</h3>
+              <p className="text-muted" style={{ maxWidth: '480px', margin: '0 auto var(--space-16) auto', fontSize: '0.92rem' }}>
+                Tidak ditemukan data dengan kata kunci "<strong>{keyword}</strong>". Pastikan nomor pendaftaran yang Anda masukkan benar (contoh: <code>RAFI-2026-00124</code>) atau gunakan nomor pendaftaran saat mengisi formulir.
+              </p>
+              <div style={{ display: 'flex', gap: 'var(--space-8)', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => handleQuickFill('RAFI-2026-00124')}
+                >
+                  Gunakan Nomor Contoh
+                </button>
+                <Link to="/registration" className="btn btn-primary">
+                  <IconFileText size={18} />
+                  <span>Isi Formulir Baru</span>
+                </Link>
+              </div>
+            </div>
+          )
+        )}
 
-          <div style={{ marginTop: 'var(--space-24)' }}>
-            <Link to="/" className="btn btn-secondary">
-              ← Kembali ke Beranda
-            </Link>
-          </div>
+        <div style={{ marginTop: 'var(--space-32)', textAlign: 'center' }}>
+          <Link to="/" className="btn btn-outline">
+            Kembali ke Beranda
+          </Link>
         </div>
       </div>
     </div>

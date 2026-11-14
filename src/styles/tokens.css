@@ -1,37 +1,61 @@
+/* src/styles/tokens.css */
+/* Design Tokens: Triniti Harmonis Hijau + Kuning Emas + Soft Pink Pastel */
 :root {
-  /* Brand Palettes per UI-GUIDELINE.md */
-  --color-primary: #16845B;
-  --color-primary-hover: #126b4a;
-  --color-primary-deep: #0B4F3A;
-  --color-primary-light: #EBF7F2;
-  
-  --color-accent-yellow: #F5C84C;
-  --color-accent-yellow-light: #FEF8E7;
-  --color-accent-pink: #F2A6C7;
-  --color-accent-pink-light: #FDF1F6;
+  /* 1. GREEN (Hijau) – Warna Utama: Dominan & Berwibawa */
+  --color-primary-darker: #0A331E;    /* Hijau pekat malam untuk topbar/footer */
+  --color-primary-dark: #0F492B;      /* Hijau hutan elegan untuk header & navbar */
+  --color-primary: #155E38;           /* Hijau emerald institusi dominan */
+  --color-primary-hover: #0E482A;     /* Hover state */
+  --color-primary-light: #EAF5EF;     /* Latar hijau sangat lembut */
+  --color-primary-surface: #F2F8F4;   /* Surface hijau pastel */
+  --color-primary-border: #9ECBAF;    /* Garis batas hijau */
 
-  /* Neutral and Surface */
-  --color-background: #F7FAF8;
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #F0F5F2;
-  --color-text: #17231D;
-  --color-muted: #64736A;
-  --color-border: #DDE7E0;
-  --color-border-focus: #16845B;
-  --color-error: #B42318;
-  --color-error-light: #FEE4E2;
-  
-  /* Status Colors */
-  --status-process-bg: #FEF8E7;
-  --status-process-text: #93630A;
-  --status-repair-bg: #FDF1F6;
-  --status-repair-text: #A12B5C;
-  --status-accepted-bg: #EBF7F2;
-  --status-accepted-text: #0B4F3A;
-  --status-rejected-bg: #F4F5F6;
-  --status-rejected-text: #475467;
+  /* 2. YELLOW (Kuning Emas) – Warna Aksen Hangat & Menarik */
+  --color-accent-yellow: #D97706;        /* Kuning emas hangat (amber) formal */
+  --color-accent-yellow-hover: #B45309;  /* Hover state */
+  --color-accent-yellow-light: #FEF3C7;  /* Latar kuning lembut untuk highlight */
+  --color-accent-yellow-surface: #FFFBEB;/* Latar kartu kuning pastel */
+  --color-accent-yellow-border: #FCD34D; /* Border kuning emas */
+  --color-accent-yellow-text: #92400E;   /* Teks kontras tinggi di atas kuning */
 
-  /* Spacing Scale (kelipatan 4/8px) */
+  /* 3. SOFT PINK (Pink Pastel) – Warna Pendukung Santun Anak Usia Dini */
+  --color-accent-pink: #BE185D;          /* Pink marun santun untuk teks & border tegas */
+  --color-accent-pink-hover: #9D174D;
+  --color-accent-pink-light: #FDF2F5;    /* Pink pastel sangat lembut untuk latar section */
+  --color-accent-pink-surface: #FCE7F3;  /* Latar badge pink pastel */
+  --color-accent-pink-border: #F9A8D4;   /* Garis batas pink pastel */
+  --color-accent-pink-text: #831843;     /* Teks kontras di atas pink */
+
+  /* Status Colors – Memanfaatkan Harmoni 3 Warna */
+  --status-accepted-bg: #EAF5EF;
+  --status-accepted-text: #0F492B;
+  --status-accepted-border: #9ECBAF;
+
+  --status-process-bg: #FEF3C7;
+  --status-process-text: #92400E;
+  --status-process-border: #FCD34D;
+
+  --status-repair-bg: #FDF2F5;
+  --status-repair-text: #BE185D;
+  --status-repair-border: #F9A8D4;
+
+  --status-rejected-bg: #F3F4F6;
+  --status-rejected-text: #374151;
+  --status-rejected-border: #D1D5DB;
+
+  /* Neutrals & Surfaces */
+  --color-background: #F8FAF9;       /* Off-white bersih */
+  --color-surface: #FFFFFF;          /* Putih solid */
+  --color-surface-subtle: #F0F4F2;   /* Latar netral pelengkap */
+  --color-text-main: #14211A;        /* Teks gelap tajam, kontras tinggi */
+  --color-text-muted: #485A50;       /* Teks abu-abu formal */
+  --color-text-light: #6A7D73;       /* Teks keterangan kecil */
+  --color-border: #CCD8D1;           /* Garis batas formal */
+  --color-border-light: #E2ECE6;     /* Garis batas tipis */
+  --color-error: #B91C1C;
+  --color-error-light: #FEF2F2;
+
+  /* Spacing Scale */
   --space-2: 2px;
   --space-4: 4px;
   --space-8: 8px;
@@ -44,19 +68,20 @@
   --space-48: 48px;
   --space-64: 64px;
 
-  /* Radii per UI-GUIDELINE */
-  --radius-button: 12px;
-  --radius-field: 11px;
-  --radius-card: 20px;
-  --radius-badge: 9999px;
+  /* Radii Formal */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(11, 79, 58, 0.05);
-  --shadow-md: 0 4px 14px rgba(11, 79, 58, 0.07);
-  --shadow-lg: 0 12px 30px rgba(11, 79, 58, 0.1);
-  --shadow-glow: 0 0 20px rgba(22, 132, 91, 0.15);
+  /* Shadows: Sangat Halus, Alami & Konsisten */
+  --shadow-xs: 0 1px 2px rgba(13, 59, 36, 0.05);
+  --shadow-sm: 0 1px 3px rgba(13, 59, 36, 0.08), 0 1px 2px rgba(13, 59, 36, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(13, 59, 36, 0.08), 0 2px 4px -1px rgba(13, 59, 36, 0.04);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
 
   /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s ease;
+  --transition-fast: 0.15s ease-in-out;
+  --transition-normal: 0.2s ease-in-out;
 }

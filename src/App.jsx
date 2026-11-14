@@ -7,25 +7,55 @@ import Home from './pages/Home.jsx';
 import Registration from './pages/Registration.jsx';
 import Status from './pages/Status.jsx';
 import Announcements from './pages/Announcements.jsx';
+import AdminLogin from './pages/AdminLogin.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { AdminAuthProvider } from './context/AdminAuthContext.jsx';
+import { AdminDataProvider } from './context/AdminDataContext.jsx';
+import './styles/admin.css';
 
 const App = () => {
   return (
-    <Router>
-      <div className="app-container">
-        <Header />
-        <main className="main-content">
+    <AdminAuthProvider>
+      <AdminDataProvider>
+        <Router>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/registration" element={<Registration />} />
-            <Route path="/status" element={<Status />} />
-            <Route path="/announcements" element={<Announcements />} />
-            {/* fallback to home */}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Rute Khusus Admin Dashboard (Tanpa Header/Footer Publik) */}
+            <Route
+              path="/admin/dashboard"
+              element={
+                <ProtectedRoute>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Rute Publik & Login Admin dengan Header & Footer */}
+            <Route
+              path="*"
+              element={
+                <div className="app-container">
+                  <Header />
+                  <main className="main-content">
+                    <Routes>
+                      <Route path="/" element={<Home />} />
+                      <Route path="/registration" element={<Registration />} />
+                      <Route path="/status" element={<Status />} />
+                      <Route path="/announcements" element={<Announcements />} />
+                      <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+                      <Route path="/admin/login" element={<AdminLogin />} />
+                      {/* fallback to home */}
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                  </main>
+                  <Footer />
+                </div>
+              }
+            />
           </Routes>
-        </main>
-        <Footer />
-      </div>
-    </Router>
+        </Router>
+      </AdminDataProvider>
+    </AdminAuthProvider>
   );
 };
 
