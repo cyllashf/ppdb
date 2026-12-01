@@ -350,7 +350,14 @@
   outline: none;
   font-size: 0.85rem;
   color: #334155;
-  width: 170px;
+  width: 100%;
+  min-width: 120px;
+}
+
+@media (min-width: 640px) {
+  .admin-search-input {
+    width: 170px;
+  }
 }
 
 /* Table Style */
@@ -601,9 +608,19 @@
 
 .modal-info-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 12px;
   font-size: 0.88rem;
+}
+
+@media (min-width: 540px) {
+  .modal-info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.modal-info-full {
+  grid-column: 1 / -1;
 }
 
 .modal-info-grid strong {

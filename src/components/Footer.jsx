@@ -45,19 +45,19 @@ const Footer = () => {
           <div className="footer-col">
             <h4>Sekretariat PPDB</h4>
             <p style={{ marginBottom: 'var(--space-8)', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-              <IconMapPin size={18} color="var(--color-accent-yellow)" />
+              <IconMapPin size={18} color="var(--color-accent-yellow-border)" className="footer-contact-icon" />
               <span><strong>Alamat:</strong> {INSTITUTION.address}</span>
             </p>
             <p style={{ marginBottom: 'var(--space-8)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <IconPhone size={18} color="var(--color-accent-yellow)" />
+              <IconPhone size={18} color="var(--color-accent-yellow-border)" className="footer-contact-icon" />
               <span><strong>Telepon / WhatsApp:</strong> {INSTITUTION.phone}</span>
             </p>
             <p style={{ marginBottom: 'var(--space-8)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <IconMail size={18} color="var(--color-accent-yellow)" />
+              <IconMail size={18} color="var(--color-accent-yellow-border)" className="footer-contact-icon" />
               <span><strong>Email:</strong> {INSTITUTION.email}</span>
             </p>
             <p style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <IconClock size={18} color="var(--color-accent-yellow)" />
+              <IconClock size={18} color="var(--color-accent-yellow-border)" className="footer-contact-icon" />
               <span><strong>Jam Layanan:</strong> {INSTITUTION.hours}</span>
             </p>
           </div>

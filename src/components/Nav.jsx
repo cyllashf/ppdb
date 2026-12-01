@@ -1,22 +1,26 @@
 // src/components/Nav.jsx
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { IconHome, IconClipboardCheck, IconInfo } from './Icons';
 
 const Nav = () => (
-  <ul className="nav-list" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', gap: 'var(--space-8)' }}>
+  <ul className="nav-list">
     <li>
-      <NavLink to="/" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-        Beranda
+      <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+        <IconHome size={16} />
+        <span>Beranda</span>
       </NavLink>
     </li>
     <li>
       <NavLink to="/status" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-        Cek Status
+        <IconClipboardCheck size={16} />
+        <span>Cek Status</span>
       </NavLink>
     </li>
     <li>
       <NavLink to="/announcements" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-        Pengumuman PPDB
+        <IconInfo size={16} />
+        <span>Pengumuman</span>
       </NavLink>
     </li>
   </ul>

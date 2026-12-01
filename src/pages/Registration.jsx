@@ -118,7 +118,7 @@ const Registration = () => {
       <div className="container-narrow">
         {/* Jika Formulir Berhasil Dikirim: Tampilkan Tanda Terima Resmi */}
         {submittedSlip ? (
-          <div className="card" style={{ padding: 'var(--space-32)' }}>
+          <div className="card card-spacious">
             <div style={{ textAlign: 'center', marginBottom: 'var(--space-20)' }} className="no-print">
               <span className="badge badge-official" style={{ marginBottom: 'var(--space-8)' }}>
                 <IconCheckCircle size={14} color="var(--color-primary)" />
@@ -216,7 +216,7 @@ const Registration = () => {
                 <span>Cetak Lembar Tanda Terima (PDF)</span>
               </button>
 
-              <div style={{ display: 'flex', gap: 'var(--space-8)' }}>
+              <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
                 <Link to="/status" className="btn btn-accent">
                   <IconSearch size={18} />
                   <span>Cek Status Pendaftaran</span>

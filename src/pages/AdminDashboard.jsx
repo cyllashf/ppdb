@@ -7,7 +7,7 @@ import { INSTITUTION } from '../data/dummyData';
 import {
   IconSchool,
   IconUsers,
-  IconUser,
+  IconUserRound,
   IconClock,
   IconCheckCircle,
   IconAlertCircle,
@@ -20,8 +20,12 @@ import {
   IconFilter,
   IconLogout,
   IconPhone,
-  IconCalendar,
-  IconPrinter,
+  IconCalendarDays,
+  IconLayoutDashboard,
+  IconFlag,
+  IconSettings,
+  IconX,
+  IconExternalLink,
 } from '../components/Icons';
 
 const AdminDashboard = () => {
@@ -139,7 +143,7 @@ const AdminDashboard = () => {
         <header className="admin-top-card">
           <div className="admin-top-info">
             <div className="admin-brand-icon">
-              <IconSchool size={26} color="var(--color-primary)" />
+              <IconLayoutDashboard size={24} color="var(--color-primary)" />
             </div>
             <div>
               <h1 className="admin-school-name">{INSTITUTION.name}</h1>
@@ -295,7 +299,7 @@ const AdminDashboard = () => {
                   <th style={{ width: '40px' }}>No</th>
                   <th>
                     <span className="th-with-icon">
-                      <IconUser size={14} /> Nama Anak
+                      <IconUserRound size={14} /> Nama Anak
                     </span>
                   </th>
                   <th>
@@ -310,12 +314,12 @@ const AdminDashboard = () => {
                   </th>
                   <th>
                     <span className="th-with-icon">
-                      <IconCalendar size={14} /> Tgl Daftar
+                      <IconCalendarDays size={14} /> Tgl Daftar
                     </span>
                   </th>
                   <th>
                     <span className="th-with-icon">
-                      🚩 Status
+                      <IconFlag size={14} /> Status
                     </span>
                   </th>
                   <th>
@@ -325,7 +329,7 @@ const AdminDashboard = () => {
                   </th>
                   <th>
                     <span className="th-with-icon">
-                      ⚙ Aksi
+                      <IconSettings size={14} /> Aksi
                     </span>
                   </th>
                 </tr>
@@ -417,7 +421,7 @@ const AdminDashboard = () => {
                                   className="btn-action-reject"
                                   title="Tolak pendaftaran siswa ini"
                                 >
-                                  ✕ Tolak
+                                  <IconX size={13} /> Tolak
                                 </button>
                               </>
                             ) : (
@@ -468,8 +472,9 @@ const AdminDashboard = () => {
                   type="button"
                   onClick={() => setDeleteConfirmId(null)}
                   className="admin-modal-close"
+                  aria-label="Tutup modal"
                 >
-                  ✕
+                  <IconX size={18} />
                 </button>
               </div>
               <div className="admin-modal-body">
@@ -517,8 +522,9 @@ const AdminDashboard = () => {
                   type="button"
                   onClick={() => setSelectedStudent(null)}
                   className="admin-modal-close"
+                  aria-label="Tutup detail"
                 >
-                  ✕
+                  <IconX size={18} />
                 </button>
               </div>
 
@@ -543,13 +549,14 @@ const AdminDashboard = () => {
                         href={`https://wa.me/${(selectedStudent.parentPhone || '').replace(/\D/g, '')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: '#059669', textDecoration: 'none', fontWeight: 600 }}
+                        style={{ color: '#059669', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                       >
-                        {selectedStudent.parentPhone} (Chat WA ↗)
+                        <span>{selectedStudent.parentPhone} (Chat WA)</span>
+                        <IconExternalLink size={13} />
                       </a>
                     </div>
                   </div>
-                  <div style={{ gridColumn: 'span 2' }}>
+                  <div className="modal-info-full">
                     <strong>Alamat Domisili:</strong>
                     <div>{selectedStudent.address || '-'}</div>
                   </div>

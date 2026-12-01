@@ -3,10 +3,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { HERO, INFO_CARDS, STEPS, CLASSES, SCHEDULE_TABLE, REQUIREMENTS, INSTITUTION } from '../data/dummyData';
 import {
-  IconCalendar,
+  IconCalendarDays,
   IconFileText,
   IconSchool,
-  IconClipboard,
+  IconClipboardList,
+  IconClipboardCheck,
   IconGraduationCap,
   IconUsers,
   IconCheck,
@@ -15,6 +16,9 @@ import {
   IconSparkles,
   IconArrowRight,
   IconSearch,
+  IconAward,
+  IconInfo,
+  IconPhone,
 } from '../components/Icons';
 
 const Home = () => {
@@ -27,7 +31,7 @@ const Home = () => {
           iconBoxClass: 'icon-box icon-box-green',
           badgeClass: 'badge badge-official',
           badgeText: 'Agenda PPDB',
-          icon: <IconCalendar size={24} color="var(--color-primary)" />,
+          icon: <IconCalendarDays size={22} color="var(--color-primary)" />,
         };
       case 1:
         return {
@@ -35,7 +39,7 @@ const Home = () => {
           iconBoxClass: 'icon-box icon-box-yellow',
           badgeClass: 'badge badge-accent',
           badgeText: 'Administrasi',
-          icon: <IconFileText size={24} color="var(--color-accent-yellow)" />,
+          icon: <IconClipboardCheck size={22} color="var(--color-accent-yellow)" />,
         };
       case 2:
       default:
@@ -44,7 +48,7 @@ const Home = () => {
           iconBoxClass: 'icon-box icon-box-pink',
           badgeClass: 'badge badge-pink',
           badgeText: 'Legalitas Resmi',
-          icon: <IconSchool size={24} color="var(--color-accent-pink)" />,
+          icon: <IconSchool size={22} color="var(--color-accent-pink)" />,
         };
     }
   };
@@ -85,14 +89,14 @@ const Home = () => {
           cardClass: 'step-card card-top-green',
           badgeClass: 'step-badge-green',
           iconBoxClass: 'icon-box icon-box-green',
-          icon: <IconFileText size={20} color="var(--color-primary)" />,
+          icon: <IconClipboardList size={20} color="var(--color-primary)" />,
         };
       case 2:
         return {
           cardClass: 'step-card card-top-yellow',
           badgeClass: 'step-badge-yellow',
           iconBoxClass: 'icon-box icon-box-yellow',
-          icon: <IconClipboard size={20} color="var(--color-accent-yellow)" />,
+          icon: <IconClipboardCheck size={20} color="var(--color-accent-yellow)" />,
         };
       case 3:
         return {
@@ -123,11 +127,11 @@ const Home = () => {
             <div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: 'var(--space-12)' }}>
                 <div className="hero-notice-pill">
-                  <IconSparkles size={16} color="var(--color-accent-yellow)" />
+                  <IconSparkles size={15} color="var(--color-accent-yellow)" />
                   <span>Pendaftaran TA 2026/2027 Resmi Dibuka</span>
                 </div>
-                <div className="badge badge-pink" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
-                  <span>🌸</span>
+                <div className="badge badge-pink" style={{ padding: '5px 10px', fontSize: '0.8rem' }}>
+                  <IconAward size={15} color="var(--color-accent-pink)" />
                   <span>Metode Sentra Ramah Anak</span>
                 </div>
               </div>
@@ -140,7 +144,7 @@ const Home = () => {
 
               <div className="hero-actions">
                 <Link to={HERO.ctaLink} className="btn btn-primary btn-lg">
-                  <IconFileText size={18} />
+                  <IconClipboardList size={18} />
                   <span>{HERO.ctaText}</span>
                 </Link>
                 <Link to="/status" className="btn btn-secondary btn-lg">
@@ -153,7 +157,7 @@ const Home = () => {
             {/* Official Notice Panel (Perpaduan Border Hijau & Aksen Emas) */}
             <div className="hero-notice-card">
               <div className="hero-notice-title">
-                <IconClipboard size={20} color="var(--color-primary)" />
+                <IconInfo size={19} color="var(--color-primary)" />
                 <span>Informasi Pelaksanaan PPDB</span>
               </div>
               <ul className="hero-notice-list">
@@ -386,7 +390,7 @@ const Home = () => {
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-12)', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/registration" className="btn btn-primary">
-              <IconFileText size={18} />
+              <IconClipboardList size={18} />
               <span>Buka Formulir Pendaftaran</span>
             </Link>
             <Link to="/status" className="btn btn-accent">

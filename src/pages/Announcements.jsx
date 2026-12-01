@@ -3,11 +3,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ANNOUNCEMENTS, INSTITUTION, SCHEDULE_TABLE } from '../data/dummyData';
 import {
-  IconCalendar,
+  IconCalendarDays,
   IconFileText,
-  IconClipboard,
+  IconClipboardCheck,
   IconArrowRight,
-  IconAlertCircle,
+  IconX,
 } from '../components/Icons';
 
 const Announcements = () => {
@@ -28,7 +28,7 @@ const Announcements = () => {
         <div className="card" style={{ marginBottom: 'var(--space-32)', borderLeft: '4px solid var(--color-primary)' }}>
           <div className="flex-between" style={{ flexWrap: 'wrap', gap: 'var(--space-8)', marginBottom: 'var(--space-12)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <IconCalendar size={20} color="var(--color-primary)" />
+              <IconCalendarDays size={20} color="var(--color-primary)" />
               <h3 style={{ fontSize: '1.1rem' }}>Agenda PPDB yang Sedang Berjalan</h3>
             </div>
             <span className="badge badge-accent">Periode Aktif: Gelombang I</span>
@@ -65,17 +65,17 @@ const Announcements = () => {
 
         {/* Daftar Surat Edaran & Pengumuman Resmi */}
         <h3 style={{ marginBottom: 'var(--space-16)', fontSize: '1.2rem', color: 'var(--color-primary-dark)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <IconClipboard size={22} color="var(--color-primary)" />
+          <IconClipboardCheck size={22} color="var(--color-primary)" />
           <span>Daftar Surat Edaran & Pengumuman Terbaru</span>
         </h3>
 
         <div className="grid grid-2" style={{ gap: 'var(--space-20)' }}>
           {ANNOUNCEMENTS.map((item) => (
             <div key={item.id} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
-              <div className="flex-between" style={{ marginBottom: 'var(--space-12)' }}>
+              <div className="flex-between" style={{ marginBottom: 'var(--space-12)', flexWrap: 'wrap', gap: '6px' }}>
                 <span className="badge badge-official">{item.category}</span>
                 <span className="text-muted" style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <IconCalendar size={14} color="var(--color-primary)" />
+                  <IconCalendarDays size={14} color="var(--color-primary)" />
                   <span>Diterbitkan: {item.date}</span>
                 </span>
               </div>
@@ -121,8 +121,8 @@ const Announcements = () => {
             onClick={() => setSelectedAnnouncement(null)}
           >
             <div
-              className="card"
-              style={{ maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: 'var(--space-32)' }}
+              className="card card-spacious"
+              style={{ maxWidth: '640px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="receipt-letterhead">
@@ -137,7 +137,8 @@ const Announcements = () => {
                   className="btn btn-sm btn-outline"
                   onClick={() => setSelectedAnnouncement(null)}
                 >
-                  ✕ Tutup
+                  <IconX size={16} />
+                  <span>Tutup</span>
                 </button>
               </div>
 

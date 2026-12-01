@@ -29,17 +29,17 @@ export const HERO = {
 
 export const INFO_CARDS = [
   {
-    icon: "📅",
+    icon: "calendar",
     title: "Jadwal Gelombang I",
     content: "Pendaftaran online & penyerahan berkas dibuka 1 Maret s/d 30 April 2026.",
   },
   {
-    icon: "📋",
+    icon: "clipboard",
     title: "Persyaratan Berkas",
     content: "Akta Kelahiran anak, Kartu Keluarga (KK), KTP orang tua, dan Pas Foto 3x4.",
   },
   {
-    icon: "🏫",
+    icon: "school",
     title: "Profil & Akreditasi",
     content: "Terakreditasi A, guru bersertifikasi PAUD, fasilitas sentra bermain ramah anak.",
   },

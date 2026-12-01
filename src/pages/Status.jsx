@@ -89,7 +89,7 @@ const Status = () => {
               <label htmlFor="searchKeyword" className="form-label">
                 Nomor Pendaftaran Santri:
               </label>
-              <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
+              <div className="search-row">
                 <input
                   id="searchKeyword"
                   type="text"
@@ -97,7 +97,6 @@ const Status = () => {
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   className="input-field"
-                  style={{ flex: 1, minWidth: '240px' }}
                 />
                 <button type="submit" className="btn btn-primary">
                   <IconSearch size={18} />
@@ -145,11 +144,11 @@ const Status = () => {
         {/* Hasil Pencarian Formal */}
         {hasSearched && (
           searchedApplicant ? (
-            <div className={`card ${
+            <div className={`card card-spacious ${
               searchedApplicant.status === 'Diterima' ? 'card-top-green' :
               searchedApplicant.status === 'Perlu Perbaikan' ? 'card-top-pink' :
               'card-top-yellow'
-            }`} style={{ padding: 'var(--space-32)' }}>
+            }`}>
               {/* Header Hasil */}
               <div className="flex-between" style={{ borderBottom: '2px solid var(--color-primary-dark)', paddingBottom: 'var(--space-16)', marginBottom: 'var(--space-20)', flexWrap: 'wrap', gap: 'var(--space-12)' }}>
                 <div>
@@ -244,7 +243,7 @@ const Status = () => {
                   <span>Cetak Keterangan Status (PDF)</span>
                 </button>
 
-                <div style={{ display: 'flex', gap: 'var(--space-8)' }}>
+                <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
                   <a
                     href={`https://wa.me/6281234567890?text=Assalamu'alaikum%20Panitia%20PPDB%20RA%20Fithrah%20Insani,%20saya%20ingin%20konfirmasi%20pendaftaran%20nomor%20${searchedApplicant.id}`}
                     target="_blank"
@@ -273,7 +272,7 @@ const Status = () => {
               <p className="text-muted" style={{ maxWidth: '480px', margin: '0 auto var(--space-16) auto', fontSize: '0.92rem' }}>
                 Tidak ditemukan data dengan kata kunci "<strong>{keyword}</strong>". Pastikan nomor pendaftaran yang Anda masukkan benar (contoh: <code>RAFI-2026-00124</code>) atau gunakan nomor pendaftaran saat mengisi formulir.
               </p>
-              <div style={{ display: 'flex', gap: 'var(--space-8)', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', gap: 'var(--space-8)', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn btn-secondary"
