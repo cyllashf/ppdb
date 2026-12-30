@@ -59,8 +59,10 @@ export const AdminAuthProvider = ({ children }) => {
           setStoredAuth(existingToken, res.data);
           setIsAdminLoggedIn(true);
         }
-      } catch {
-        if (!cancelled) {
+      } catch (err) {
+        // Hanya sesi yang ditolak server yang dihapus. Gangguan jaringan/server
+        // tidak membuat petugas logout; dashboard menampilkan pesan errornya.
+        if (!cancelled && err?.status === 401) {
           resetAuth();
         }
       } finally {

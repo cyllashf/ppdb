@@ -1,5 +1,5 @@
 // src/context/AdminDataContext.jsx
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import {
   getDashboardSummary,
   getApplicants,
@@ -29,7 +29,11 @@ export const AdminDataProvider = ({ children }) => {
   const [meta, setMeta] = useState({ page: 1, limit: 20, total: 0, totalPages: 1 });
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
   const [isLoading, setIsLoading] = useState(false);
-  const [lastQuery, setLastQuery] = useState({ status: 'Semua', program: 'Semua', search: '', page: 1, limit: 20 });
+  const [applicantsError, setApplicantsError] = useState('');
+  // Disimpan di ref (bukan state) agar identitas fetchApplicants tetap stabil.
+  // Jika memakai state, tiap fetch membuat fungsi baru dan useEffect dashboard memuat ulang tanpa henti.
+  const lastQueryRef = useRef({ status: 'Semua', program: 'Semua', search: '', page: 1, limit: 20 });
+  const requestIdRef = useRef(0);
 
   const fetchSummary = useCallback(async () => {
     const res = await getDashboardSummary();
@@ -41,8 +45,10 @@ export const AdminDataProvider = ({ children }) => {
 
   const fetchApplicants = useCallback(async (params = {}) => {
     setIsLoading(true);
-    const merged = { ...lastQuery, ...params };
-    setLastQuery(merged);
+    setApplicantsError('');
+    const merged = { ...lastQueryRef.current, ...params };
+    lastQueryRef.current = merged;
+    const requestId = ++requestIdRef.current;
     try {
       const res = await getApplicants({
         status: merged.status || 'Semua',
@@ -51,15 +57,23 @@ export const AdminDataProvider = ({ children }) => {
         page: merged.page || 1,
         limit: merged.limit || 20,
       });
+      // Abaikan respons lama yang datang terlambat.
+      if (requestId !== requestIdRef.current) return res;
       setStudents(Array.isArray(res?.data) ? res.data : []);
       if (res?.meta) {
         setMeta(res.meta);
       }
       return res;
+    } catch (err) {
+      if (requestId === requestIdRef.current) {
+        setStudents([]);
+        setApplicantsError(err?.message || 'Gagal memuat data pendaftar.');
+      }
+      throw err;
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) setIsLoading(false);
     }
-  }, [lastQuery]);
+  }, []);
 
   const refreshAll = useCallback(async (params) => {
     await Promise.all([
@@ -116,6 +130,7 @@ export const AdminDataProvider = ({ children }) => {
         meta,
         summary,
         isLoading,
+        applicantsError,
         fetchSummary,
         fetchApplicants,
         refreshAll,

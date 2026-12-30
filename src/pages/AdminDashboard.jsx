@@ -57,6 +57,7 @@ const AdminDashboard = () => {
     meta,
     summary,
     isLoading,
+    applicantsError,
     fetchSummary,
     fetchApplicants,
     fetchApplicantDetail,
@@ -139,8 +140,12 @@ const AdminDashboard = () => {
 
   // Load initial summary + applicants when filter/page changes
   useEffect(() => {
-    fetchSummary().catch(() => {});
-  }, [fetchSummary]);
+    fetchSummary().catch((err) => {
+      if (err?.status !== 401) {
+        showToast(err?.message || 'Gagal memuat ringkasan dashboard.', 'error');
+      }
+    });
+  }, [fetchSummary, showToast]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -735,6 +740,18 @@ const AdminDashboard = () => {
                       <tr>
                         <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
                           Memuat data pendaftar dari server...
+                        </td>
+                      </tr>
+                    ) : applicantsError ? (
+                      <tr>
+                        <td colSpan="8" role="alert" style={{ textAlign: 'center', padding: '40px', color: '#dc2626' }}>
+                          <div style={{ marginBottom: '8px' }}>
+                            <IconAlertCircle size={28} color="#dc2626" />
+                          </div>
+                          <strong>{applicantsError}</strong>
+                          <div style={{ fontSize: '0.82rem', marginTop: '4px' }}>
+                            Muat ulang halaman untuk mencoba lagi.
+                          </div>
                         </td>
                       </tr>
                     ) : students.length === 0 ? (
