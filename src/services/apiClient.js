@@ -171,3 +171,33 @@ export async function apiDownloadFile(path, { query, auth = true, defaultFilenam
 
   return { filename };
 }
+
+// Mengambil file yang dilindungi token admin (tidak bisa dibuka lewat tautan biasa).
+export async function apiFetchBlob(path) {
+  const token = getStoredToken();
+  let response;
+  try {
+    response = await fetch(buildUrl(path), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    throw new ApiError('Tidak dapat terhubung ke server backend saat membuka berkas.', {
+      status: 0,
+      errorCode: 'NETWORK_ERROR',
+    });
+  }
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    if (response.status === 401) {
+      clearStoredAuth();
+      window.dispatchEvent(new CustomEvent('rafi:auth-expired'));
+    }
+    throw new ApiError(payload?.message || `Gagal membuka berkas (HTTP ${response.status}).`, {
+      status: response.status,
+      errorCode: payload?.meta?.errorCode || 'DOWNLOAD_FAILED',
+    });
+  }
+
+  return response.blob();
+}

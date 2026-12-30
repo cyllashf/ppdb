@@ -5,7 +5,6 @@ import { useAdminAuth } from '../context/AdminAuthContext';
 import { usePublicData } from '../context/PublicDataContext';
 import {
   IconSchool,
-  IconShield,
   IconAlertCircle,
   IconEye,
   IconEyeOff,
@@ -56,12 +55,6 @@ const AdminLogin = () => {
     }
   };
 
-  const handleUseDemo = (demoUsername, demoPassword) => {
-    setUsername(demoUsername);
-    setPassword(demoPassword);
-    setErrorMessage('');
-  };
-
   return (
     <div className="admin-login-page">
       <div className="admin-login-card">
@@ -74,53 +67,6 @@ const AdminLogin = () => {
           <p className="admin-login-subtitle">
             {INSTITUTION.name}
           </p>
-        </div>
-
-        {/* Informasi Akun Demo */}
-        <div className="admin-demo-box">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-            <IconShield size={16} color="#166534" />
-            <strong style={{ fontSize: '0.84rem', color: '#166534' }}>Akun Demo Petugas</strong>
-          </div>
-          <p style={{ fontSize: '0.8rem', color: '#15803d', margin: '0 0 8px 0', lineHeight: 1.45 }}>
-            Admin: <code>admin</code> / <code>admin123</code>
-            <br />
-            Panitia: <code>panitia</code> / <code>panitia123</code>
-          </p>
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => handleUseDemo('admin', 'admin123')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--color-primary)',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                padding: 0,
-                textDecoration: 'underline'
-              }}
-            >
-              Isi Demo Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => handleUseDemo('panitia', 'panitia123')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--color-primary)',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                padding: 0,
-                textDecoration: 'underline'
-              }}
-            >
-              Isi Demo Panitia
-            </button>
-          </div>
         </div>
 
         {/* Pesan Error */}
