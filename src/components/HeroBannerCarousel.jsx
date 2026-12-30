@@ -147,7 +147,10 @@ const HeroBannerCarousel = ({
 
   const activeSlide = slides[currentIndex] || slides[0];
   const trackStyle = {
-    transform: `translate3d(calc(-${currentIndex * 100}% + ${dragOffsetPx}px), 0, 0)`,
+    transform:
+      dragOffsetPx === 0
+        ? `translate3d(-${currentIndex * 100}%, 0, 0)`
+        : `translate3d(calc(-${currentIndex * 100}% + ${dragOffsetPx}px), 0, 0)`,
   };
 
   return (
@@ -184,7 +187,8 @@ const HeroBannerCarousel = ({
         >
           {slides.map((slide, idx) => {
             const slideKey = slide.id || `${idx}-${slide.src}`;
-            const isBroken = Boolean(brokenSlides[slideKey]);
+            const errorKey = slide.src || slideKey;
+            const isBroken = Boolean(brokenSlides[errorKey]);
             return (
               <div
                 key={slideKey}
@@ -206,8 +210,9 @@ const HeroBannerCarousel = ({
                     className="hero-carousel-img"
                     style={{ objectPosition: slide.objectPosition || 'center center' }}
                     draggable={false}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    onError={() => handleImageError(slideKey)}
+                    loading="eager"
+                    decoding="async"
+                    onError={() => handleImageError(errorKey)}
                   />
                 )}
               </div>
