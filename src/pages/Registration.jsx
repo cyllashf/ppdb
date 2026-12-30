@@ -30,10 +30,10 @@ const Registration = () => {
     parentJob: 'Karyawan Swasta',
     address: '',
 
-    // Bagian 3: Dokumen (Metadata berkas)
-    kkFile: '',
-    ktpFile: '',
-    aktaFile: '',
+    // Bagian 3: Dokumen (objek File yang diunggah)
+    kkFile: null,
+    ktpFile: null,
+    aktaFile: null,
 
     // Bagian 4: Pernyataan
     agreeTerms: false,
@@ -45,22 +45,31 @@ const Registration = () => {
   const [submittedSlip, setSubmittedSlip] = useState(null);
 
   const ALLOWED_DOC_EXTENSIONS = /\.(pdf|jpe?g|png)$/i;
+  const MAX_DOC_SIZE = 5 * 1024 * 1024;
+  // Nama input di form -> nama field yang diharapkan API
+  const DOC_FIELDS = {
+    kkFile: 'berkas_kk',
+    ktpFile: 'berkas_ktp_orang_tua',
+    aktaFile: 'berkas_akta_kelahiran',
+  };
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
     if (type === 'file') {
       const selectedFile = files && files[0] ? files[0] : null;
+      let fileError = null;
       if (selectedFile && !ALLOWED_DOC_EXTENSIONS.test(selectedFile.name)) {
-        setFormData((prev) => ({ ...prev, [name]: '' }));
-        setErrors((prev) => ({
-          ...prev,
-          [name]: 'Format file harus PDF, JPG, atau PNG.',
-        }));
+        fileError = 'Format file harus PDF, JPG, atau PNG.';
+      } else if (selectedFile && selectedFile.size > MAX_DOC_SIZE) {
+        fileError = 'Ukuran file maksimal 5 MB.';
+      }
+      if (fileError) {
+        setFormData((prev) => ({ ...prev, [name]: null }));
+        setErrors((prev) => ({ ...prev, [name]: fileError }));
         e.target.value = '';
         return;
       }
-      const fileName = selectedFile ? selectedFile.name : '';
-      setFormData((prev) => ({ ...prev, [name]: fileName }));
+      setFormData((prev) => ({ ...prev, [name]: selectedFile }));
     } else {
       setFormData((prev) => ({
         ...prev,
@@ -98,6 +107,10 @@ const Registration = () => {
     }
     if (!formData.address.trim()) err.address = 'Alamat domisili lengkap wajib diisi.';
 
+    if (!formData.kkFile) err.kkFile = 'Berkas Kartu Keluarga (KK) wajib diunggah.';
+    if (!formData.ktpFile) err.ktpFile = 'Berkas KTP Orang Tua wajib diunggah.';
+    if (!formData.aktaFile) err.aktaFile = 'Berkas Akta Kelahiran wajib diunggah.';
+
     if (!formData.agreeTerms) {
       err.agreeTerms = 'Anda wajib mencentang persetujuan kebenaran data.';
     }
@@ -126,23 +139,16 @@ const Registration = () => {
 
     setIsSubmitting(true);
     try {
-      const res = await submitRegistration({
-        studentName: formData.studentName.trim(),
-        nickname: formData.nickname.trim(),
-        nik: formData.nik.trim(),
-        gender: formData.gender,
-        birthPlace: formData.birthPlace.trim(),
-        birthDate: formData.birthDate,
-        program: formData.program,
-        fatherName: formData.fatherName.trim(),
-        motherName: formData.motherName.trim(),
-        parentPhone: formData.parentPhone.trim(),
-        parentJob: formData.parentJob.trim(),
-        address: formData.address.trim(),
-        kkFile: formData.kkFile || 'kk_lampiran.pdf',
-        aktaFile: formData.aktaFile || 'akta_lampiran.pdf',
-        agreeTerms: formData.agreeTerms,
+      const payload = new FormData();
+      [
+        'studentName', 'nickname', 'nik', 'gender', 'birthPlace', 'birthDate', 'program',
+        'fatherName', 'motherName', 'parentPhone', 'parentJob', 'address',
+      ].forEach((key) => payload.append(key, formData[key].trim()));
+      payload.append('agreeTerms', String(formData.agreeTerms));
+      Object.entries(DOC_FIELDS).forEach(([inputName, apiName]) => {
+        payload.append(apiName, formData[inputName]);
       });
+      const res = await submitRegistration(payload);
 
       const matchedClass = (classes || []).find(
         (cls) => cls.apiValue === formData.program || cls.name === formData.program
@@ -157,7 +163,11 @@ const Registration = () => {
       window.scrollTo({ top: 100, behavior: 'smooth' });
     } catch (err) {
       if (err?.errors && typeof err.errors === 'object') {
-        setErrors((prev) => ({ ...prev, ...err.errors }));
+        const fieldErrors = { ...err.errors };
+        Object.entries(DOC_FIELDS).forEach(([inputName, apiName]) => {
+          if (fieldErrors[apiName]) fieldErrors[inputName] = fieldErrors[apiName];
+        });
+        setErrors((prev) => ({ ...prev, ...fieldErrors }));
       }
       if (err?.errorCode === 'DUPLICATE_NIK') {
         setErrors((prev) => ({ ...prev, nik: err.message }));
@@ -281,7 +291,16 @@ const Registration = () => {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={() => setSubmittedSlip(null)}
+                  onClick={() => {
+                    setSubmittedSlip(null);
+                    setFormData((prev) => ({
+                      ...prev,
+                      kkFile: null,
+                      ktpFile: null,
+                      aktaFile: null,
+                      agreeTerms: false,
+                    }));
+                  }}
                 >
                   Isi Formulir Baru
                 </button>
@@ -609,7 +628,7 @@ const Registration = () => {
                       accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
                     />
                     <div className="form-helper doc-file-helper">
-                      {formData.kkFile ? `Terpilih: ${formData.kkFile}` : 'Format: PDF, JPG, atau PNG'}
+                      {formData.kkFile ? `Terpilih: ${formData.kkFile.name}` : 'Format: PDF, JPG, atau PNG'}
                     </div>
                     {errors.kkFile && <div className="form-error">{errors.kkFile}</div>}
                   </div>
@@ -627,7 +646,7 @@ const Registration = () => {
                       accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
                     />
                     <div className="form-helper doc-file-helper">
-                      {formData.ktpFile ? `Terpilih: ${formData.ktpFile}` : 'Format: PDF, JPG, atau PNG'}
+                      {formData.ktpFile ? `Terpilih: ${formData.ktpFile.name}` : 'Format: PDF, JPG, atau PNG'}
                     </div>
                     {errors.ktpFile && <div className="form-error">{errors.ktpFile}</div>}
                   </div>
@@ -645,14 +664,14 @@ const Registration = () => {
                       accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
                     />
                     <div className="form-helper doc-file-helper">
-                      {formData.aktaFile ? `Terpilih: ${formData.aktaFile}` : 'Format: PDF, JPG, atau PNG'}
+                      {formData.aktaFile ? `Terpilih: ${formData.aktaFile.name}` : 'Format: PDF, JPG, atau PNG'}
                     </div>
                     {errors.aktaFile && <div className="form-error">{errors.aktaFile}</div>}
                   </div>
                 </div>
 
                 <div style={{ fontSize: '0.84rem', color: 'var(--color-text-muted)', marginTop: 'var(--space-8)', lineHeight: 1.65 }}>
-                  <em>Catatan: Nama file berkas dicatat ke sistem PPDB untuk antrean verifikasi panitia.</em>
+                  <em>Catatan: Berkas diunggah ke sistem PPDB (maksimal 5 MB per berkas) untuk verifikasi panitia.</em>
                 </div>
               </div>
 

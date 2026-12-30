@@ -39,31 +39,12 @@ export const PublicDataProvider = ({ children }) => {
 
       const homeData = homeRes?.data;
       if (homeData) {
+        // Profil lembaga & hero berasal dari database agar perubahan admin tampil.
         if (homeData.institution) {
-          setInstitution((prev) => ({
-            ...prev,
-            ...homeData.institution,
-            // Pertahankan identitas & kontak resmi terbaru di sisi frontend tanpa mengubah backend
-            name: INSTITUTION.name,
-            fullName: INSTITUTION.fullName,
-            npsn: INSTITUTION.npsn,
-            accreditation: INSTITUTION.accreditation,
-            year: INSTITUTION.year,
-            period: INSTITUTION.period,
-            address: INSTITUTION.address,
-            phone: INSTITUTION.phone,
-            whatsappNumber: INSTITUTION.whatsappNumber,
-            email: INSTITUTION.email,
-            hours: INSTITUTION.hours,
-          }));
+          setInstitution((prev) => ({ ...prev, ...homeData.institution }));
         }
         if (homeData.hero) {
-          setHero((prev) => ({
-            ...prev,
-            ...homeData.hero,
-            subtitle: HERO.subtitle,
-            description: HERO.description,
-          }));
+          setHero((prev) => ({ ...prev, ...homeData.hero }));
         }
         if (Array.isArray(homeData.infoCards) && homeData.infoCards.length > 0) {
           setInfoCards(homeData.infoCards);

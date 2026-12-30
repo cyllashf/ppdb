@@ -1,5 +1,5 @@
 // src/services/ppdbApi.js
-import { apiRequest, apiDownloadFile } from './apiClient';
+import { apiRequest, apiDownloadFile, apiFetchBlob } from './apiClient';
 
 // A. System Health
 export const getHealth = () => apiRequest('/health');
@@ -90,6 +90,9 @@ export const updateApplicantDocumentStatus = (id, docType, { verificationStatus,
     body: { verificationStatus, remarks },
     auth: true,
   });
+
+export const getApplicantDocumentBlob = (id, docType) =>
+  apiFetchBlob(`/admin/applicants/${encodeURIComponent(id)}/documents/${encodeURIComponent(docType)}/file`);
 
 export const getApplicantHistory = (id) =>
   apiRequest(`/admin/applicants/${encodeURIComponent(id)}/history`, { auth: true });

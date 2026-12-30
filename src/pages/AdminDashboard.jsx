@@ -6,6 +6,7 @@ import { useAdminData } from '../context/AdminDataContext';
 import { usePublicData } from '../context/PublicDataContext';
 import {
   getAnnouncements,
+  getApplicantDocumentBlob,
   createAnnouncement,
   updateAnnouncement,
   deleteAnnouncement,
@@ -289,6 +290,22 @@ const AdminDashboard = () => {
       showToast(`Status dokumen ${docType.toUpperCase()} diperbarui.`);
     } catch (err) {
       showToast(err?.message || 'Gagal memperbarui status dokumen.', 'error');
+    }
+  };
+
+  const handleViewDocument = async (docType) => {
+    if (!selectedStudent) return;
+    // Tab dibuka sebelum await agar tidak diblokir popup blocker.
+    const tab = window.open('', '_blank');
+    try {
+      const blob = await getApplicantDocumentBlob(selectedStudent.id, docType);
+      const url = URL.createObjectURL(blob);
+      if (tab) tab.location.href = url;
+      else window.location.assign(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      tab?.close();
+      showToast(err?.message || 'Gagal membuka berkas.', 'error');
     }
   };
 
@@ -1410,6 +1427,13 @@ const AdminDashboard = () => {
                               File: {doc.fileName}
                             </div>
                           </div>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => handleViewDocument(doc.type)}
+                          >
+                            Lihat Berkas
+                          </button>
                           <select
                             className="admin-select-filter"
                             style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '4px 8px' }}
