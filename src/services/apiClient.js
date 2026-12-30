@@ -4,6 +4,9 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:500
 export const TOKEN_STORAGE_KEY = 'rafi_admin_token';
 export const USER_STORAGE_KEY = 'rafi_admin_user';
 
+// Batas tunggu permintaan baca (GET) agar loading tidak menggantung selamanya.
+const REQUEST_TIMEOUT_MS = 20000;
+
 export class ApiError extends Error {
   constructor(message, { status = 500, errorCode = 'API_ERROR', errors = null, meta = null } = {}) {
     super(message);
@@ -72,14 +75,22 @@ export async function apiRequest(path, { method = 'GET', body, query, auth = fal
     }
   }
 
+  const controller = new AbortController();
+  const timer = method === 'GET' ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+  const timeoutError = () =>
+    new ApiError('Server terlalu lama merespons. Silakan coba lagi.', { status: 0, errorCode: 'TIMEOUT' });
+
   let response;
   try {
     response = await fetch(url, {
       method,
       headers: requestHeaders,
       body: body !== undefined ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined,
+      signal: controller.signal,
     });
   } catch {
+    clearTimeout(timer);
+    if (controller.signal.aborted) throw timeoutError();
     throw new ApiError('Tidak dapat terhubung ke server backend. Pastikan server API berjalan.', {
       status: 0,
       errorCode: 'NETWORK_ERROR',
@@ -95,6 +106,8 @@ export async function apiRequest(path, { method = 'GET', body, query, auth = fal
       payload = null;
     }
   }
+  clearTimeout(timer);
+  if (controller.signal.aborted) throw timeoutError();
 
   if (!response.ok || (payload && payload.success === false)) {
     if (response.status === 401 && auth) {
