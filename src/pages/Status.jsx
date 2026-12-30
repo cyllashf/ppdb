@@ -1,7 +1,8 @@
 // src/pages/Status.jsx
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { INSTITUTION, SAMPLE_APPLICANTS } from '../data/dummyData';
+import { usePublicData } from '../context/PublicDataContext';
+import { checkRegistrationStatus } from '../services/ppdbApi';
 import {
   IconSearch,
   IconCheckCircle,
@@ -14,28 +15,46 @@ import {
 } from '../components/Icons';
 
 const Status = () => {
+  const { institution: INSTITUTION } = usePublicData();
   const [keyword, setKeyword] = useState('');
   const [searchedApplicant, setSearchedApplicant] = useState(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const performLookup = async (queryText) => {
+    const trimmed = queryText.trim();
+    if (!trimmed) return;
+
+    setIsLoading(true);
+    setErrorMessage('');
+    setHasSearched(false);
+
+    try {
+      const res = await checkRegistrationStatus(trimmed);
+      setSearchedApplicant(res?.data || null);
+      setHasSearched(true);
+    } catch (err) {
+      if (err?.status === 404 || err?.errorCode === 'APPLICANT_NOT_FOUND') {
+        setSearchedApplicant(null);
+        setHasSearched(true);
+      } else {
+        setSearchedApplicant(null);
+        setErrorMessage(err?.message || 'Gagal memeriksa status pendaftaran. Silakan coba lagi.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (!keyword.trim()) return;
-
-    const query = keyword.trim().toLowerCase();
-    const found = SAMPLE_APPLICANTS.find(
-      (a) => a.id.toLowerCase() === query || a.studentName.toLowerCase().includes(query)
-    );
-
-    setSearchedApplicant(found || null);
-    setHasSearched(true);
+    performLookup(keyword);
   };
 
   const handleQuickFill = (id) => {
     setKeyword(id);
-    const found = SAMPLE_APPLICANTS.find((a) => a.id === id);
-    setSearchedApplicant(found || null);
-    setHasSearched(true);
+    performLookup(id);
   };
 
   const renderBadge = (status) => {
@@ -54,18 +73,20 @@ const Status = () => {
             <span>Perlu Perbaikan Berkas</span>
           </span>
         );
+      case 'Ditolak':
       case 'Tidak Diterima':
         return (
           <span className="status-badge badge-rejected">
             <span>Belum Diterima</span>
           </span>
         );
+      case 'Menunggu':
       case 'Diproses':
       default:
         return (
           <span className="status-badge badge-process">
             <IconClock size={14} color="var(--color-accent-yellow-text)" />
-            <span>Sedang Diproses (Verifikasi)</span>
+            <span>{status === 'Menunggu' ? 'Menunggu Verifikasi' : 'Sedang Diproses (Verifikasi)'}</span>
           </span>
         );
     }
@@ -98,13 +119,20 @@ const Status = () => {
                   onChange={(e) => setKeyword(e.target.value)}
                   className="input-field"
                 />
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary" disabled={isLoading}>
                   <IconSearch size={18} />
-                  <span>Cari Data Santri</span>
+                  <span>{isLoading ? 'Mencari...' : 'Cari Data Santri'}</span>
                 </button>
               </div>
             </div>
           </form>
+
+          {errorMessage && (
+            <div className="admin-error-box" role="alert" style={{ marginTop: 'var(--space-12)', marginBottom: 0 }}>
+              <IconAlertCircle size={18} color="#991b1b" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
 
           {/* Quick Demo Chips (Tri-Color Demo Buttons) */}
           <div style={{ borderTop: '1px solid var(--color-border-light)', paddingTop: 'var(--space-12)', fontSize: '0.82rem' }}>
@@ -245,17 +273,13 @@ const Status = () => {
 
                 <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
                   <a
-                    href={`https://wa.me/6281234567890?text=Assalamu'alaikum%20Panitia%20PPDB%20RA%20Fithrah%20Insani,%20saya%20ingin%20konfirmasi%20pendaftaran%20nomor%20${searchedApplicant.id}`}
+                    href={`https://wa.me/${(INSTITUTION.phone || '081234567890').replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(`Assalamu'alaikum Panitia PPDB ${INSTITUTION.name}, saya ingin konfirmasi pendaftaran nomor ${searchedApplicant.id}`)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="btn btn-outline"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      alert('Simulasi: Menghubungi sekretariat PPDB RA. Fithrah Insani via WhatsApp.');
-                    }}
                   >
                     <IconPhone size={18} color="var(--color-primary)" />
-                    <span>Hubungi Sekretariat (Simulasi)</span>
+                    <span>Hubungi Sekretariat (WhatsApp)</span>
                   </a>
                   <Link to="/" className="btn btn-primary">
                     Kembali ke Beranda

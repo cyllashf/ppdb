@@ -340,3 +340,24 @@ export const IconExternalLink = ({ size = 14, color = 'currentColor', strokeWidt
     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
   </svg>
 );
+
+// 38. Icon ChevronLeft (Navigasi Slider)
+export const IconChevronLeft = ({ size = 22, color = 'currentColor', strokeWidth = 2.2, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="m15 18-6-6 6-6" />
+  </svg>
+);
+
+// 39. Icon ChevronRight (Navigasi Slider)
+export const IconChevronRight = ({ size = 22, color = 'currentColor', strokeWidth = 2.2, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
+
+// 40. Icon ChevronDown (Accordion / Collapsible)
+export const IconChevronDown = ({ size = 22, color = 'currentColor', strokeWidth = 2.2, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);

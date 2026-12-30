@@ -1,21 +1,20 @@
 // src/pages/AdminLogin.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
-import { INSTITUTION } from '../data/dummyData';
+import { usePublicData } from '../context/PublicDataContext';
 import {
   IconSchool,
   IconShield,
   IconAlertCircle,
   IconEye,
   IconEyeOff,
-  IconLock,
-  IconUser,
   IconArrowRight,
 } from '../components/Icons';
 
 const AdminLogin = () => {
-  const { login } = useAdminAuth();
+  const { login, isAdminLoggedIn } = useAdminAuth();
+  const { institution: INSTITUTION } = usePublicData();
   const navigate = useNavigate();
 
   const [username, setUsername] = useState('admin');
@@ -24,7 +23,13 @@ const AdminLogin = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (isAdminLoggedIn) {
+      navigate('/admin/dashboard', { replace: true });
+    }
+  }, [isAdminLoggedIn, navigate]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
 
@@ -39,23 +44,21 @@ const AdminLogin = () => {
     }
 
     setIsLoading(true);
-
-    // Simulasi respons cepat login
-    setTimeout(() => {
-      const res = login(username, password);
-      setIsLoading(false);
-
+    try {
+      const res = await login(username, password);
       if (res.success) {
         navigate('/admin/dashboard');
       } else {
         setErrorMessage(res.message || 'Username atau kata sandi tidak sesuai.');
       }
-    }, 250);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleUseDemo = () => {
-    setUsername('admin');
-    setPassword('admin123');
+  const handleUseDemo = (demoUsername, demoPassword) => {
+    setUsername(demoUsername);
+    setPassword(demoPassword);
     setErrorMessage('');
   };
 
@@ -79,25 +82,45 @@ const AdminLogin = () => {
             <IconShield size={16} color="#166534" />
             <strong style={{ fontSize: '0.84rem', color: '#166534' }}>Akun Demo Petugas</strong>
           </div>
-          <p style={{ fontSize: '0.8rem', color: '#15803d', margin: '0 0 6px 0', lineHeight: 1.4 }}>
-            Username: <code>admin</code> &bull; Password: <code>admin123</code> atau <code>admin</code>
+          <p style={{ fontSize: '0.8rem', color: '#15803d', margin: '0 0 8px 0', lineHeight: 1.45 }}>
+            Admin: <code>admin</code> / <code>admin123</code>
+            <br />
+            Panitia: <code>panitia</code> / <code>panitia123</code>
           </p>
-          <button
-            type="button"
-            onClick={handleUseDemo}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--color-primary)',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              padding: 0,
-              textDecoration: 'underline'
-            }}
-          >
-            Klik untuk isi otomatis kredensial demo
-          </button>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => handleUseDemo('admin', 'admin123')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--color-primary)',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                padding: 0,
+                textDecoration: 'underline'
+              }}
+            >
+              Isi Demo Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => handleUseDemo('panitia', 'panitia123')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--color-primary)',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                padding: 0,
+                textDecoration: 'underline'
+              }}
+            >
+              Isi Demo Panitia
+            </button>
+          </div>
         </div>
 
         {/* Pesan Error */}

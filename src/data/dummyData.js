@@ -1,42 +1,41 @@
 // src/data/dummyData.js
-// Seluruh data fiktif / simulasi untuk prototipe UI Sistem PPDB RA. Fithrah Insani
+// Seluruh data informasi sekolah & simulasi untuk Sistem PPDB RA Fithrah Insani
 
 export const INSTITUTION = {
-  name: "RA. Fithrah Insani",
-  fullName: "Raudhatul Athfal Fithrah Insani",
+  name: "RA Fithrah Insani",
+  fullName: "RA Fithrah Insani",
   ministry: "Kementerian Agama Republik Indonesia",
-  npsn: "69981234",
-  accreditation: "Terakreditasi A (BAN-PDM)",
-  year: "2026/2027",
-  period: "Gelombang I: 1 Maret – 30 April 2026",
-  address: "Jl. Melati Indah No. 12, Antapani, Kota Bandung, Jawa Barat 40291",
-  phone: "0812-3456-7890",
-  email: "ppdb@rafithrahinsani.sch.id",
-  hours: "Senin – Jumat, 08.00 – 14.30 WIB",
+  npsn: "69733307",
+  accreditation: "Terakreditasi A",
+  year: "2027",
+  period: "15 November – 15 Desember 2027",
+  address: "Jl. Raya Ciapus No.171, Kota Batu, Kec. Ciomas, Kabupaten Bogor, Jawa Barat 16610",
+  phone: "085710035221",
+  whatsappNumber: "6285710035221",
+  email: "rafithrahinsani@gmail.com",
+  hours: "Senin - Kamis, 08.00 - 13.00",
   headmaster: "Dra. Hj. Siti Khadijah, M.Pd.",
 };
 
 export const HERO = {
   title: "Penerimaan Peserta Didik Baru",
-  subtitle: "Tahun Ajaran 2026/2027 • RA. Fithrah Insani",
-  description: "Selamat datang di portal resmi Sistem Informasi PPDB RA. Fithrah Insani. Kami menyelenggarakan pendidikan anak usia dini berbasis nilai-nilai fitrah Islami, pembiasaan adab, dan kurikulum ramah anak yang terpercaya.",
-  imageUrl: "https://picsum.photos/seed/school/1200/600",
+  subtitle: "Tahun 2027 • RA Fithrah Insani",
+  description: "Selamat datang di portal resmi Sistem Informasi PPDB RA Fithrah Insani. Kami menyelenggarakan pendidikan anak usia dini berbasis nilai-nilai fitrah Islami, pembiasaan adab, dan kurikulum ramah anak yang terpercaya.",
+  imageUrl: "/hero-school.jpg",
   ctaText: "Formulir Pendaftaran",
   ctaLink: "/registration",
-  secondaryText: "Cek Status Pendaftaran",
-  secondaryLink: "/status",
 };
 
 export const INFO_CARDS = [
   {
     icon: "calendar",
-    title: "Jadwal Gelombang I",
-    content: "Pendaftaran online & penyerahan berkas dibuka 1 Maret s/d 30 April 2026.",
+    title: "Jadwal Pendaftaran",
+    content: "Pendaftaran dibuka 15 November – 15 Desember 2027.",
   },
   {
     icon: "clipboard",
     title: "Persyaratan Berkas",
-    content: "Akta Kelahiran anak, Kartu Keluarga (KK), KTP orang tua, dan Pas Foto 3x4.",
+    content: "Fotokopi Kartu Keluarga (KK), Fotokopi KTP orang tua, dan Akta kelahiran.",
   },
   {
     icon: "school",
@@ -46,75 +45,81 @@ export const INFO_CARDS = [
 ];
 
 export const STEPS = [
-  { step: 1, label: "Pendaftaran Online", desc: "Orang tua mengisi formulir identitas calon santri dan data wali secara lengkap." },
-  { step: 2, label: "Pemeriksaan Dokumen", desc: "Panitia memverifikasi kelengkapan berkas Kartu Keluarga, Akta Kelahiran, dan foto." },
-  { step: 3, label: "Observasi Ramah Anak", desc: "Sesi tatap muka santai untuk mengenali kesiapan motorik, adab, dan bahasa ananda." },
-  { step: 4, label: "Pengumuman & Daftar Ulang", desc: "Pengecekan hasil kelulusan secara online dan konfirmasi administrasi sekolah." },
+  {
+    step: 1,
+    label: "Daftar Online",
+    desc: "Calon peserta didik melakukan pendaftaran secara online melalui website.",
+  },
+  {
+    step: 2,
+    label: "Pemeriksaan Dokumen oleh Admin",
+    desc: "Admin melakukan pemeriksaan terhadap dokumen dan persyaratan yang telah dikirimkan oleh pendaftar.",
+  },
+  {
+    step: 3,
+    label: "Pengumuman Masuk Sekolah",
+    desc: "Calon peserta didik mendapatkan informasi hasil pendaftaran atau pengumuman masuk sekolah.",
+  },
 ];
 
 export const CLASSES = [
   {
-    name: "Kelompok Bermain (KB)",
+    name: "Play Group (PG)",
+    apiValue: "Kelompok Bermain (KB)",
     age: "Usia 3 – 4 Tahun",
-    ratio: "1 Guru : 7 Murid",
-    focus: "Stimulasi sensori-motorik, sosialisasi mandiri, toilet training, dan pengenalan adab harian.",
-    quota: "20 Santri",
+    highlights: [
+      "Stimulasi sensori-motorik.",
+      "Sosialisasi mandiri.",
+      "Toilet training.",
+      "Pengenalan adab harian.",
+    ],
   },
   {
-    name: "RA Kelompok A",
+    name: "Kelas A",
+    apiValue: "RA Kelompok A",
     age: "Usia 4 – 5 Tahun",
-    ratio: "1 Guru : 8 Murid",
-    focus: "Pengembangan pra-keaksaraan, hafalan surat-surat pendek, doa harian, dan kreativitas sentra.",
-    quota: "30 Santri",
+    highlights: [
+      "Pengembangan pra-keaksaraan.",
+      "Kemandirian.",
+      "Bersosialisasi.",
+    ],
   },
   {
-    name: "RA Kelompok B",
+    name: "Kelas B",
+    apiValue: "RA Kelompok B",
     age: "Usia 5 – 6 Tahun",
-    ratio: "1 Guru : 10 Murid",
-    focus: "Kesiapan matang menuju jenjang SD/MI, logika dasar, kelancaran Iqro, dan kemandirian sholat.",
-    quota: "30 Santri",
+    highlights: [
+      "Kelancaran membaca Iqro.",
+      "Pembelajaran tentang ibadah.",
+      "Pengembangan kemandirian.",
+    ],
   },
 ];
 
 export const SCHEDULE_TABLE = [
-  { stage: "Pendaftaran Online Gelombang I", date: "1 Maret – 30 April 2026", status: "Sedang Berlangsung" },
-  { stage: "Verifikasi Berkas Administrasi", date: "2 – 4 Mei 2026", status: "Tahap Berikutnya" },
-  { stage: "Sesi Observasi Santri Ramah Anak", date: "5 – 8 Mei 2026", status: "Tahap Berikutnya" },
-  { stage: "Rapat Penetapan Hasil Seleksi", date: "10 Mei 2026", status: "Internal Panitia" },
-  { stage: "Pengumuman Hasil Resmi", date: "12 Mei 2026", status: "Daring (Online)" },
-  { stage: "Pelaksanaan Daftar Ulang", date: "13 – 20 Mei 2026", status: "Sekretariat PPDB" },
+  { stage: "Pendaftaran", date: "15 November – 15 Desember 2027", status: "Agenda Utama" },
 ];
 
 export const REQUIREMENTS = [
-  "Usia calon peserta didik minimal 3 tahun per 1 Juli 2026.",
-  "Satu lembar salinan Akta Kelahiran calon peserta didik.",
-  "Satu lembar salinan Kartu Keluarga (KK) terbaru.",
-  "Satu lembar salinan KTP kedua orang tua / wali murid.",
-  "Pas foto berwarna terbaru calon peserta didik ukuran 3x4 (2 lembar).",
-  "Salinan buku catatan kesehatan / imunisasi (KIA) jika ada.",
+  "Fotokopi Kartu Keluarga (KK).",
+  "Fotokopi KTP orang tua.",
+  "Akta kelahiran.",
 ];
 
 export const ANNOUNCEMENTS = [
   {
-    id: 1,
-    date: "15 Mei 2026",
-    category: "Jadwal",
-    title: "Surat Edaran Jadwal Pelaksanaan Observasi Santri Baru",
-    summary: "Pemberitahuan kepada seluruh orang tua pendaftar bahwa sesi observasi tatap muka ramah anak dijadwalkan secara bertahap mulai pukul 08.30 WIB di ruang sentra RA Fithrah Insani.",
-  },
-  {
     id: 2,
-    date: "01 Mei 2026",
+    date: "01 November 2027",
     category: "Informasi",
     title: "Petunjuk Teknis Penyerahan Berkas Fisik & Daftar Ulang",
-    summary: "Informasi resmi mengenai kelengkapan map berkas fisik yang diserahkan saat kegiatan pertemuan wali murid dan konfirmasi administrasi seragam santri.",
+    summary: "Informasi resmi mengenai kelengkapan map berkas fisik yang diserahkan saat kegiatan pertemuan wali murid dan konfirmasi administrasi seragam calon peserta didik.",
   },
   {
     id: 3,
-    date: "20 April 2026",
+    date: "20 Oktober 2027",
     category: "PPDB",
     title: "Ketentuan Usia Masuk dan Alokasi Kuota Kelas RA Fithrah Insani",
-    summary: "Rincian alokasi kuota penerimaan tahun ajaran 2026/2027 untuk jenjang Kelompok Bermain (KB), RA-A, dan RA-B sesuai petunjuk teknis Kementerian Agama.",
+    summary: "Rincian ketentuan penerimaan tahun 2027 untuk jenjang Play Group (PG), Kelas A, dan Kelas B sesuai petunjuk teknis Kementerian Agama.",
   },
 ];
 

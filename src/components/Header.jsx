@@ -1,7 +1,7 @@
 // src/components/Header.jsx
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { INSTITUTION } from '../data/dummyData';
+import { usePublicData } from '../context/PublicDataContext';
 import {
   IconSchool,
   IconPhone,
@@ -10,7 +10,6 @@ import {
   IconGraduationCap,
   IconHome,
   IconClipboardList,
-  IconClipboardCheck,
   IconInfo,
   IconUserRound,
   IconMenu,
@@ -18,8 +17,12 @@ import {
 } from './Icons';
 
 const Header = () => {
+  const { institution: INSTITUTION } = usePublicData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const waDigits = String(INSTITUTION.phone || '').replace(/\D/g, '');
+  const waHref = `https://wa.me/${waDigits.startsWith('0') ? `62${waDigits.slice(1)}` : waDigits}`;
+  const mailHref = `mailto:${INSTITUTION.email}`;
 
   const closeMenu = () => setMobileOpen(false);
 
@@ -46,21 +49,33 @@ const Header = () => {
           <div className="topbar-left">
             <span className="topbar-badge">KEMENAG RI</span>
             <span className="topbar-inst-full">
-              {INSTITUTION.fullName} &bull; NPSN: {INSTITUTION.npsn}
+              {INSTITUTION.name} &bull; NPSN: {INSTITUTION.npsn} &bull; {INSTITUTION.accreditation}
             </span>
             <span className="topbar-inst-compact">
               NPSN: {INSTITUTION.npsn} &bull; {INSTITUTION.accreditation}
             </span>
           </div>
           <div className="topbar-right">
-            <span className="topbar-item">
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="topbar-item"
+              style={{ color: 'inherit', textDecoration: 'none' }}
+              title="Hubungi via WhatsApp"
+            >
               <IconPhone size={14} color="var(--color-accent-yellow-border)" />
               <span>{INSTITUTION.phone}</span>
-            </span>
-            <span className="topbar-item">
+            </a>
+            <a
+              href={mailHref}
+              className="topbar-item"
+              style={{ color: 'inherit', textDecoration: 'none' }}
+              title="Kirim Email"
+            >
               <IconMail size={14} color="var(--color-accent-yellow-border)" />
               <span>{INSTITUTION.email}</span>
-            </span>
+            </a>
             <span className="topbar-item">
               <IconClock size={14} color="var(--color-accent-yellow-border)" />
               <span>{INSTITUTION.hours}</span>
@@ -98,12 +113,6 @@ const Header = () => {
                 </NavLink>
               </li>
               <li>
-                <NavLink to="/status" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                  <IconClipboardCheck size={16} />
-                  <span>Cek Status</span>
-                </NavLink>
-              </li>
-              <li>
                 <NavLink to="/announcements" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                   <IconInfo size={16} />
                   <span>Pengumuman</span>
@@ -112,13 +121,8 @@ const Header = () => {
             </ul>
           </nav>
 
-          {/* Call to Action & Mobile Hamburger */}
+          {/* Mobile Hamburger */}
           <div className="header-actions">
-            <Link to="/registration" className="btn btn-accent header-cta-btn" onClick={closeMenu}>
-              <IconGraduationCap size={17} className="header-cta-icon" />
-              <span className="cta-label-short">Daftar</span>
-              <span className="cta-label-full">Daftar Sekarang</span>
-            </Link>
             <button
               type="button"
               className="mobile-toggle"
@@ -137,7 +141,7 @@ const Header = () => {
           <div id="mobile-nav-drawer" className="mobile-nav-drawer">
             <div className="container mobile-drawer-inner">
               <div className="mobile-drawer-school">
-                <div className="mobile-drawer-school-title">{INSTITUTION.fullName}</div>
+                <div className="mobile-drawer-school-title">{INSTITUTION.name}</div>
                 <div className="mobile-drawer-school-meta">
                   {INSTITUTION.accreditation} &bull; NPSN {INSTITUTION.npsn}
                 </div>
@@ -164,16 +168,6 @@ const Header = () => {
                     >
                       <IconClipboardList size={18} />
                       <span>Formulir Pendaftaran</span>
-                    </NavLink>
-                  </li>
-                  <li>
-                    <NavLink
-                      to="/status"
-                      onClick={closeMenu}
-                      className={({ isActive }) => (isActive ? 'mobile-link active' : 'mobile-link')}
-                    >
-                      <IconClipboardCheck size={18} />
-                      <span>Cek Status Pendaftaran</span>
                     </NavLink>
                   </li>
                   <li>
@@ -211,10 +205,24 @@ const Header = () => {
               </nav>
 
               <div className="mobile-drawer-contact">
-                <span className="mobile-drawer-contact-item">
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mobile-drawer-contact-item"
+                  style={{ color: 'inherit', textDecoration: 'none' }}
+                >
                   <IconPhone size={14} color="var(--color-accent-yellow-border)" />
                   <span>{INSTITUTION.phone}</span>
-                </span>
+                </a>
+                <a
+                  href={mailHref}
+                  className="mobile-drawer-contact-item"
+                  style={{ color: 'inherit', textDecoration: 'none', overflowWrap: 'anywhere' }}
+                >
+                  <IconMail size={14} color="var(--color-accent-yellow-border)" />
+                  <span>{INSTITUTION.email}</span>
+                </a>
                 <span className="mobile-drawer-contact-item">
                   <IconClock size={14} color="var(--color-accent-yellow-border)" />
                   <span>{INSTITUTION.hours}</span>

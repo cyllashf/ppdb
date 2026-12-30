@@ -1,0 +1,1343 @@
+/* src/styles/heroCarousel.css */
+/* Scoped styling untuk banner slideshow foto kegiatan di Dashboard User (Home) */
+
+.hero-banner-section {
+  position: relative;
+  padding: var(--space-16) 0 var(--space-24) 0;
+  background: linear-gradient(
+    180deg,
+    #F4F9F5 0%,
+    #FEF9E7 100%
+  );
+  border-bottom: 1px solid #F3E5AB;
+}
+
+@media (min-width: 640px) {
+  .hero-banner-section {
+    padding: var(--space-24) 0 var(--space-32) 0;
+  }
+}
+
+.hero-carousel {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--color-primary-darker);
+  box-shadow: 0 14px 36px -14px rgba(10, 51, 30, 0.36), 0 4px 12px -4px rgba(10, 51, 30, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.hero-carousel:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-accent-yellow), 0 14px 36px -14px rgba(10, 51, 30, 0.36);
+}
+
+/* Tinggi responsif agar banner besar & proporsional di semua layar */
+.hero-carousel-viewport {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.hero-carousel-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+@media (min-width: 480px) {
+  .hero-carousel-viewport {
+    height: 410px;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-carousel-viewport {
+    height: 460px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-carousel-viewport {
+    height: 520px;
+  }
+}
+
+.hero-carousel-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-carousel-track.is-dragging {
+  transition: none;
+}
+
+.hero-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hero-carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  transform: scale(1.01);
+  transition: transform 5.5s ease-out;
+}
+
+.hero-carousel-slide.is-active .hero-carousel-img {
+  transform: scale(1.045);
+}
+
+.hero-carousel-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.92);
+  background: linear-gradient(135deg, var(--color-primary-darker) 0%, var(--color-primary) 100%);
+}
+
+/* Overlay gelap transparan agar teks nyaman dibaca tapi foto tetap jelas */
+.hero-carousel-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 30, 18, 0.80) 0%,
+      rgba(7, 30, 18, 0.56) 42%,
+      rgba(7, 30, 18, 0.18) 78%,
+      rgba(7, 30, 18, 0.10) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(7, 30, 18, 0.12) 0%,
+      rgba(7, 30, 18, 0.10) 48%,
+      rgba(7, 30, 18, 0.62) 100%
+    );
+}
+
+@media (max-width: 767px) {
+  .hero-carousel-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(7, 30, 18, 0.34) 0%,
+      rgba(7, 30, 18, 0.60) 46%,
+      rgba(7, 30, 18, 0.86) 100%
+    );
+  }
+}
+
+/* Konten sambutan singkat di dalam banner */
+.hero-carousel-content {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px 18px 54px 18px;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .hero-carousel-content {
+    justify-content: center;
+    padding: 32px 68px 56px 68px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-carousel-content {
+    padding: 40px 80px 60px 80px;
+  }
+}
+
+.hero-carousel-text-box {
+  max-width: 590px;
+  pointer-events: auto;
+}
+
+.hero-carousel-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.hero-carousel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background-color: rgba(254, 243, 199, 0.94);
+  color: var(--color-accent-yellow-text);
+  border: 1px solid rgba(252, 211, 77, 0.8);
+  backdrop-filter: blur(6px);
+}
+
+.hero-carousel-pill-soft {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+}
+
+@media (min-width: 640px) {
+  .hero-carousel-pill {
+    font-size: 0.8rem;
+    padding: 5px 12px;
+  }
+}
+
+.hero-carousel-title {
+  color: #FFFFFF;
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  margin-bottom: 14px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 640px) {
+  .hero-carousel-title {
+    font-size: 2.05rem;
+    margin-bottom: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-carousel-title {
+    font-size: 2.5rem;
+  }
+}
+
+.hero-carousel-subtitle {
+  color: rgba(240, 253, 244, 0.96);
+  font-size: 0.94rem;
+  line-height: 1.72;
+  letter-spacing: 0.005em;
+  margin-bottom: 0;
+  max-width: 540px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.34);
+}
+
+@media (min-width: 640px) {
+  .hero-carousel-subtitle {
+    font-size: 1.05rem;
+    margin-bottom: 0;
+  }
+}
+
+.hero-carousel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-carousel-btn-primary {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 14px rgba(10, 51, 30, 0.32);
+}
+
+.hero-carousel-btn-primary:hover {
+  background-color: #197446;
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #FFFFFF;
+}
+
+.hero-carousel-btn-ghost {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--color-primary-dark);
+  border-color: rgba(255, 255, 255, 0.95);
+}
+
+.hero-carousel-btn-ghost:hover {
+  background-color: #FFFFFF;
+  color: var(--color-primary);
+}
+
+/* Caption kecil di pojok kanan bawah (hanya desktop/tablet) */
+.hero-carousel-caption {
+  display: none;
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  z-index: 4;
+  max-width: 340px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(7, 30, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .hero-carousel-caption {
+    display: block;
+    max-width: 240px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-carousel-caption {
+    max-width: 340px;
+  }
+}
+
+/* Badge penanda placeholder sementara (hanya muncul bila isPlaceholder: true) */
+.hero-carousel-demo-tag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #FEF3C7;
+  background-color: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(252, 211, 77, 0.5);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Tombol panah kiri & kanan */
+.hero-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background-color: rgba(7, 30, 18, 0.52);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color var(--transition-fast), transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.hero-carousel-arrow:hover {
+  background-color: rgba(15, 73, 43, 0.88);
+  border-color: var(--color-accent-yellow-border);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.hero-carousel-arrow:focus-visible {
+  outline: 2px solid var(--color-accent-yellow);
+  outline-offset: 2px;
+}
+
+.hero-carousel-arrow-prev {
+  left: 10px;
+}
+
+.hero-carousel-arrow-next {
+  right: 10px;
+}
+
+@media (min-width: 640px) {
+  .hero-carousel-arrow {
+    width: 44px;
+    height: 44px;
+  }
+  .hero-carousel-arrow-prev {
+    left: 16px;
+  }
+  .hero-carousel-arrow-next {
+    right: 16px;
+  }
+}
+
+@media (max-width: 479px) {
+  .hero-carousel-arrow {
+    top: 26%;
+    width: 34px;
+    height: 34px;
+  }
+  .hero-carousel-actions .btn {
+    padding: 9px 14px;
+    font-size: 0.86rem;
+    min-height: 40px;
+  }
+}
+
+/* Indikator titik (dots) */
+.hero-carousel-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(7, 30, 18, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+}
+
+.hero-carousel-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
+}
+
+.hero-carousel-dot:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.hero-carousel-dot.is-active {
+  width: 26px;
+  background-color: #FCD34D;
+}
+
+.hero-carousel-dot:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+/* Strip Informasi Pelaksanaan PPDB di bawah banner (mempertahankan data notice card lama) */
+.hero-notice-strip {
+  margin-top: var(--space-20);
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-primary-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .hero-notice-strip {
+    margin-top: var(--space-24);
+    padding: 24px 28px;
+  }
+}
+
+.hero-notice-strip-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (min-width: 640px) {
+  .hero-notice-strip-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-notice-strip-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.hero-notice-strip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.89rem;
+  line-height: 1.62;
+}
+
+.hero-notice-strip-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Area bawah setelah banner slideshow: nuansa kuning soft yang hangat & ramah anak */
+.home-soft-yellow-area {
+  background-color: #FEF9E7;
+}
+
+.home-section-yellow {
+  padding: var(--space-32) 0;
+  background-color: #FEF9E7;
+}
+
+.home-section-yellow-alt {
+  padding: var(--space-32) 0;
+  background-color: #FDF3CC;
+  border-top: 1px solid #F3E19C;
+  border-bottom: 1px solid #F3E19C;
+}
+
+@media (min-width: 640px) {
+  .home-section-yellow,
+  .home-section-yellow-alt {
+    padding: var(--space-48) 0;
+  }
+}
+
+/* Kartu Kelas Pembinaan seimbang & rapi */
+.classes-grid-balanced {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-16);
+}
+
+@media (min-width: 640px) {
+  .classes-grid-balanced {
+    gap: var(--space-24);
+  }
+}
+
+@media (min-width: 768px) {
+  .classes-grid-balanced {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.class-card-clean {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #FFFFFF;
+  border-color: #EADBA1;
+  box-shadow: 0 4px 14px rgba(146, 64, 14, 0.06);
+}
+
+.class-highlights-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: var(--space-8);
+  padding: 0;
+}
+
+.class-highlights-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--color-text-main);
+  line-height: 1.5;
+}
+
+.class-highlights-item > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* Grid 3 kolom seimbang untuk 3 tahapan pendaftaran */
+.steps-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .steps-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-24);
+  }
+}
+
+.step-card-clean {
+  background-color: #FFFFFF;
+  border: 1px solid #EADBA1;
+  border-radius: var(--radius-md);
+  padding: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: 0 4px 14px rgba(146, 64, 14, 0.06);
+}
+
+.step-card-clean h3 {
+  font-size: 1.08rem;
+  margin-bottom: var(--space-8);
+  color: var(--color-primary-dark);
+}
+
+.step-card-clean p {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Kartu Syarat Pendaftaran (3 item) terpusat & rapi */
+.home-requirements-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.home-requirements-card {
+  background-color: #FFFFFF;
+  border: 1px solid #EADBA1;
+  border-top: 4px solid var(--color-accent-yellow);
+  border-radius: var(--radius-md);
+  padding: var(--space-20);
+  box-shadow: 0 6px 18px rgba(146, 64, 14, 0.07);
+}
+
+@media (min-width: 640px) {
+  .home-requirements-card {
+    padding: var(--space-24) var(--space-32);
+  }
+}
+
+.home-requirements-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+}
+
+.home-requirements-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 18px;
+  background-color: #FFFBEB;
+  border: 1px solid #F7E29C;
+  border-radius: var(--radius-sm);
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--color-text-main);
+}
+
+.home-requirements-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Footer sederhana (Nama Sekolah + Sekretariat PPDB) */
+.footer-grid-simple {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-24);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .footer-grid-simple {
+    grid-template-columns: 0.9fr 1.6fr;
+    gap: var(--space-32);
+  }
+}
+
+.footer-brand-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.footer-brand-heading h4 {
+  color: var(--color-accent-yellow-light);
+  font-size: 1.2rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.footer-brand-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: #FFFFFF;
+  border: 2px solid var(--color-accent-yellow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.footer-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.footer-contact-link {
+  color: var(--color-accent-yellow-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast);
+  overflow-wrap: anywhere;
+}
+
+.footer-contact-link:hover {
+  color: #FFFFFF;
+}
+
+/* Grid vertikal seragam untuk daftar materi di bawah masing-masing kelas */
+.class-highlights-list-vertical {
+  margin-top: 0;
+  gap: 14px;
+}
+
+.class-highlights-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--color-text-main);
+  line-height: 1.62;
+}
+
+/* Alur Pendaftaran: Timeline / Stepper modern terhubung (inspirasi PMB terstruktur) */
+.flow-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-20);
+}
+
+/* Garis penghubung vertikal di mobile */
+.flow-timeline::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 23px;
+  width: 2px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-primary-border) 0,
+    var(--color-primary-border) 7px,
+    transparent 7px,
+    transparent 13px
+  );
+  z-index: 0;
+}
+
+.flow-step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: var(--space-16);
+  align-items: start;
+}
+
+.flow-node-row {
+  display: flex;
+  justify-content: center;
+}
+
+.flow-node {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 5px #FEF9E7, 0 6px 14px rgba(10, 51, 30, 0.16);
+  flex-shrink: 0;
+}
+
+.flow-node-green {
+  background-color: var(--color-primary);
+}
+
+.flow-node-yellow {
+  background-color: var(--color-accent-yellow);
+}
+
+.flow-node-pink {
+  background-color: var(--color-accent-pink);
+}
+
+.flow-card {
+  background-color: #FFFFFF;
+  border: 1px solid #EADBA1;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: 0 6px 18px rgba(146, 64, 14, 0.07);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.flow-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(146, 64, 14, 0.11);
+}
+
+.flow-card-green {
+  border-top: 4px solid var(--color-primary);
+}
+
+.flow-card-yellow {
+  border-top: 4px solid var(--color-accent-yellow);
+}
+
+.flow-card-pink {
+  border-top: 4px solid var(--color-accent-pink);
+}
+
+.flow-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: var(--space-12);
+}
+
+.flow-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.flow-tag-green {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.flow-tag-yellow {
+  background-color: var(--color-accent-yellow-light);
+  color: var(--color-accent-yellow-text);
+}
+
+.flow-tag-pink {
+  background-color: var(--color-accent-pink-surface);
+  color: var(--color-accent-pink-text);
+}
+
+.flow-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFFBEB;
+  border: 1px solid #F7E29C;
+}
+
+.flow-card h3 {
+  font-size: 1.1rem;
+  color: var(--color-primary-dark);
+  margin-bottom: 12px;
+  line-height: 1.38;
+}
+
+.flow-card p {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  line-height: 1.72;
+  margin: 0;
+}
+
+/* Garis penghubung horizontal di tablet/desktop */
+@media (min-width: 768px) {
+  .flow-timeline {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-24);
+  }
+
+  .flow-timeline::before {
+    top: 25px;
+    bottom: auto;
+    left: calc(16.66% + 12px);
+    right: calc(16.66% + 12px);
+    width: auto;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary) 0%,
+      var(--color-accent-yellow) 50%,
+      var(--color-accent-pink) 100%
+    );
+    opacity: 0.55;
+    border-radius: var(--radius-pill);
+  }
+
+  .flow-step {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-16);
+    align-items: stretch;
+  }
+
+  .flow-node {
+    width: 52px;
+    height: 52px;
+    font-size: 1rem;
+  }
+
+  .flow-card {
+    text-align: left;
+  }
+}
+
+/* Bagian CTA "Mulai Daftar" sebelum Sekretariat Sekolah */
+.home-cta-section {
+  padding: 0 0 var(--space-48) 0;
+  background-color: #FEF9E7;
+}
+
+.home-cta-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 22px;
+  text-align: center;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%);
+  border: 1px solid #EADBA1;
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 26px rgba(146, 64, 14, 0.08);
+}
+
+@media (min-width: 640px) {
+  .home-cta-card {
+    padding: 40px 44px;
+  }
+}
+
+.home-cta-card h2 {
+  font-size: 1.38rem;
+  margin-bottom: 14px;
+  line-height: 1.32;
+  color: var(--color-primary-dark);
+}
+
+@media (min-width: 640px) {
+  .home-cta-card h2 {
+    font-size: 1.68rem;
+  }
+}
+
+.home-cta-card p {
+  max-width: 540px;
+  margin: 0 auto 28px auto;
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
+
+.home-cta-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* Footer sederhana: HANYA Sekretariat Sekolah (susunan vertikal bersih, tanpa logo) */
+.footer-secretariat-top {
+  padding: var(--space-32) 0;
+}
+
+.footer-secretariat-box {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.footer-secretariat-title {
+  color: var(--color-accent-yellow-light);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 var(--space-20) 0;
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.footer-secretariat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.footer-secretariat-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.footer-secretariat-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-accent-yellow-border);
+  margin-bottom: 4px;
+}
+
+.footer-secretariat-value {
+  font-size: 0.94rem;
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Background kuning soft bersama untuk halaman Beranda, Pendaftaran & Pengumuman */
+.page-soft-yellow {
+  background-color: #FEF9E7;
+  min-height: 100%;
+}
+
+.page-soft-yellow .card,
+.page-soft-yellow .form-section {
+  border-color: #EADBA1;
+  box-shadow: 0 4px 16px rgba(146, 64, 14, 0.06);
+}
+
+/* Accordion seragam untuk Pilihan Jenjang & Syarat Pendaftaran */
+.home-accordion-section {
+  padding: var(--space-32) 0;
+  background-color: #FEF9E7;
+}
+
+@media (min-width: 640px) {
+  .home-accordion-section {
+    padding: 48px 0;
+  }
+}
+
+.home-accordion-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.home-accordion-item {
+  background-color: #FFFFFF;
+  border: 1px solid #EADBA1;
+  border-left: 5px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 14px rgba(146, 64, 14, 0.06);
+  overflow: hidden;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.home-accordion-item:hover {
+  border-color: #DEC46A;
+  box-shadow: 0 8px 22px rgba(146, 64, 14, 0.1);
+}
+
+.home-accordion-item.is-open {
+  box-shadow: 0 10px 26px rgba(146, 64, 14, 0.1);
+}
+
+.home-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: 20px 22px;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--transition-fast);
+}
+
+.home-accordion-trigger:hover {
+  background-color: #FFFBEB;
+}
+
+.home-accordion-trigger:focus-visible {
+  outline: 2px solid var(--color-accent-yellow);
+  outline-offset: -2px;
+}
+
+@media (min-width: 640px) {
+  .home-accordion-trigger {
+    padding: 22px 28px;
+  }
+}
+
+.home-accordion-title {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+@media (min-width: 640px) {
+  .home-accordion-title {
+    font-size: 1.4rem;
+  }
+}
+
+.home-accordion-chevron {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #FEF3C7;
+  color: var(--color-primary-dark);
+  border: 1px solid #F3DC8A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition-fast);
+}
+
+.home-accordion-item.is-open .home-accordion-chevron {
+  transform: rotate(180deg);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+/* Animasi buka-tutup halus menggunakan CSS grid rows */
+.home-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.home-accordion-item.is-open .home-accordion-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.home-accordion-panel-inner {
+  overflow: hidden;
+}
+
+.home-accordion-body {
+  padding: 4px 18px 22px 18px;
+  border-top: 1px solid #F3E6B8;
+  padding-top: 20px;
+}
+
+@media (min-width: 640px) {
+  .home-accordion-body {
+    padding: 22px 28px 28px 28px;
+  }
+}
+
+/* Card Agenda PPDB sederhana di halaman Pengumuman */
+.agenda-simple-card {
+  margin-bottom: var(--space-32);
+  border-left: 5px solid var(--color-primary);
+  background-color: #FFFFFF;
+}
+
+.agenda-simple-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.agenda-simple-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.agenda-simple-label {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+  margin-bottom: 4px;
+}
+
+.agenda-simple-date {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  line-height: 1.45;
+}
+
+@media (min-width: 640px) {
+  .agenda-simple-date {
+    font-size: 1.22rem;
+  }
+}
+
+/* Pastikan node Alur Pendaftaran tetap menyatu saat berada di section yellow-alt */
+.home-section-yellow-alt .flow-node {
+  box-shadow: 0 0 0 5px #FDF3CC, 0 6px 14px rgba(10, 51, 30, 0.16);
+}
+
+/* Rapikan navbar desktop setelah tombol Daftar Sekarang dihapus */
+@media (min-width: 960px) {
+  .app-header .header-actions {
+    display: none;
+  }
+}
+
+/* Grid 3 kolom upload berkas pendaftaran (KK, KTP Orang Tua, Akta Kelahiran) */
+.doc-upload-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: var(--space-16);
+}
+
+@media (min-width: 640px) {
+  .doc-upload-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .doc-upload-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+}
+
+.doc-upload-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  background-color: #FFFDF7;
+  border: 1px solid #EADBA1;
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.doc-upload-card:hover {
+  border-color: var(--color-primary-border);
+  box-shadow: 0 4px 12px rgba(15, 73, 43, 0.06);
+}
+
+.doc-upload-card .form-label {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin-bottom: 10px;
+  min-height: 2.6em;
+  display: flex;
+  align-items: flex-end;
+}
+
+.doc-file-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  background-color: #FFFFFF;
+}
+
+.doc-file-input::file-selector-button {
+  margin-right: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-primary-surface);
+  color: var(--color-primary-dark);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.doc-file-input::file-selector-button:hover {
+  background-color: var(--color-primary-light);
+}
+
+.doc-file-helper {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Aksesibilitas reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-carousel-track,
+  .hero-carousel-img,
+  .hero-carousel-dot,
+  .hero-carousel-arrow {
+    transition: none !important;
+  }
+  .hero-carousel-slide.is-active .hero-carousel-img {
+    transform: none;
+  }
+}

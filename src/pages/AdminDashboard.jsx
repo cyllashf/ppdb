@@ -1,11 +1,23 @@
 // src/pages/AdminDashboard.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import { useAdminData } from '../context/AdminDataContext';
-import { INSTITUTION } from '../data/dummyData';
+import { usePublicData } from '../context/PublicDataContext';
 import {
-  IconSchool,
+  getAnnouncements,
+  createAnnouncement,
+  updateAnnouncement,
+  deleteAnnouncement,
+  updateInstitutionProfile,
+  updateProgramClass,
+  updateScheduleStage,
+  updatePpdbSetting,
+  getWhatsappDeviceStatus,
+  sendCustomWhatsapp,
+  notifyApplicantWhatsapp,
+} from '../services/ppdbApi';
+import {
   IconUsers,
   IconUserRound,
   IconClock,
@@ -26,114 +38,430 @@ import {
   IconSettings,
   IconX,
   IconExternalLink,
+  IconInfo,
+  IconRefresh,
 } from '../components/Icons';
+
+const STATUS_OPTIONS = ['Menunggu', 'Diproses', 'Perlu Perbaikan', 'Diterima', 'Ditolak'];
+const DOC_STATUS_OPTIONS = [
+  'Sedang Ditinjau',
+  'Lengkap & Terverifikasi',
+  'Perlu Perbaikan (Buram)',
+];
 
 const AdminDashboard = () => {
   const { logout, adminUser } = useAdminAuth();
-  const { students, updateStudentStatus, deleteStudent } = useAdminData();
+  const {
+    students,
+    meta,
+    summary,
+    isLoading,
+    fetchSummary,
+    fetchApplicants,
+    fetchApplicantDetail,
+    fetchApplicantHistory,
+    updateStudentStatus,
+    updateDocumentStatus,
+    deleteStudent,
+    exportCsv,
+  } = useAdminData();
+  const {
+    institution,
+    classes,
+    schedules,
+    isRegistrationOpen,
+    refreshPublicData,
+  } = usePublicData();
   const navigate = useNavigate();
 
-  const [selectedStudent, setSelectedStudent] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('Semua'); // Semua, Menunggu, Diterima, Ditolak
-  const [programFilter, setProgramFilter] = useState('Semua'); // Semua, KB, RA-A, RA-B
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
-  const [toastMessage, setToastMessage] = useState('');
+  const isSuperAdmin = adminUser?.role === 'admin';
 
-  const showToast = (msg) => {
+  const [activeTab, setActiveTab] = useState('applicants'); // applicants | announcements | master | whatsapp
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState('success'); // success | error
+
+  // Applicants Filter & Pagination
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('Semua');
+  const [programFilter, setProgramFilter] = useState('Semua');
+  const [page, setPage] = useState(1);
+
+  // Modals & Detail
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [studentHistory, setStudentHistory] = useState([]);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [editStatus, setEditStatus] = useState('Menunggu');
+  const [editStatusNote, setEditStatusNote] = useState('');
+  const [savingStatus, setSavingStatus] = useState(false);
+  const [waNotifyMessage, setWaNotifyMessage] = useState('');
+  const [sendingWaNotify, setSendingWaNotify] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+
+  // Announcements State
+  const [announcements, setAnnouncements] = useState([]);
+  const [loadingAnnouncements, setLoadingAnnouncements] = useState(false);
+  const [editingAnnouncementId, setEditingAnnouncementId] = useState(null);
+  const [annForm, setAnnForm] = useState({
+    publishedDateText: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }),
+    publishedAt: new Date().toISOString().slice(0, 10),
+    category: 'Informasi',
+    title: '',
+    summary: '',
+    bodyContent: '',
+    isPublished: true,
+  });
+
+  // Master Data State
+  const [instForm, setInstForm] = useState({
+    period: institution.period || '',
+    hours: institution.hours || '',
+    phone: institution.phone || '',
+    email: institution.email || '',
+  });
+  const [regOpenFlag, setRegOpenFlag] = useState(isRegistrationOpen);
+  const [programDrafts, setProgramDrafts] = useState({});
+  const [scheduleDrafts, setScheduleDrafts] = useState({});
+
+  // WhatsApp Gateway State
+  const [waDevice, setWaDevice] = useState(null);
+  const [loadingWaDevice, setLoadingWaDevice] = useState(false);
+  const [waCustomForm, setWaCustomForm] = useState({ target: '', message: '' });
+  const [sendingCustomWa, setSendingCustomWa] = useState(false);
+
+  const showToast = useCallback((msg, type = 'success') => {
+    setToastType(type);
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage('');
-    }, 2800);
-  };
+    }, 3200);
+  }, []);
 
-  // Statistik sesuai card pada gambar
-  const totalCount = students.length;
-  const waitingCount = students.filter((s) => s.status === 'Menunggu' || s.status === 'Diproses').length;
-  const acceptedCount = students.filter((s) => s.status === 'Diterima').length;
-  const rejectedCount = students.filter((s) => s.status === 'Ditolak').length;
+  // Load initial summary + applicants when filter/page changes
+  useEffect(() => {
+    fetchSummary().catch(() => {});
+  }, [fetchSummary]);
 
-  const handleLogout = () => {
-    logout();
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchApplicants({
+        status: statusFilter,
+        program: programFilter,
+        search: searchTerm.trim(),
+        page,
+        limit: 20,
+      }).catch((err) => {
+        if (err?.status !== 401) {
+          showToast(err?.message || 'Gagal memuat data pendaftar.', 'error');
+        }
+      });
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [statusFilter, programFilter, searchTerm, page, fetchApplicants, showToast]);
+
+  // Sync master drafts with public context
+  useEffect(() => {
+    setInstForm({
+      period: institution.period || '',
+      hours: institution.hours || '',
+      phone: institution.phone || '',
+      email: institution.email || '',
+    });
+    setRegOpenFlag(isRegistrationOpen);
+  }, [institution, isRegistrationOpen]);
+
+  useEffect(() => {
+    const nextProg = {};
+    classes.forEach((c) => {
+      if (c.id) {
+        nextProg[c.id] = { quotaCapacity: c.quotaCapacity ?? 20, ratio: c.ratio || '' };
+      }
+    });
+    setProgramDrafts(nextProg);
+  }, [classes]);
+
+  useEffect(() => {
+    const nextSched = {};
+    schedules.forEach((s) => {
+      if (s.id) {
+        nextSched[s.id] = { stage: s.stage || '', date: s.date || '', status: s.status || '' };
+      }
+    });
+    setScheduleDrafts(nextSched);
+  }, [schedules]);
+
+  const loadAnnouncements = useCallback(async () => {
+    setLoadingAnnouncements(true);
+    try {
+      const res = await getAnnouncements();
+      setAnnouncements(Array.isArray(res?.data) ? res.data : []);
+    } catch (err) {
+      showToast(err?.message || 'Gagal memuat pengumuman.', 'error');
+    } finally {
+      setLoadingAnnouncements(false);
+    }
+  }, [showToast]);
+
+  const loadWaDevice = useCallback(async () => {
+    setLoadingWaDevice(true);
+    try {
+      const res = await getWhatsappDeviceStatus();
+      setWaDevice(res?.data || null);
+    } catch (err) {
+      showToast(err?.message || 'Gagal memeriksa perangkat WhatsApp Fonnte.', 'error');
+    } finally {
+      setLoadingWaDevice(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (activeTab === 'announcements') {
+      loadAnnouncements();
+    } else if (activeTab === 'whatsapp') {
+      loadWaDevice();
+    }
+  }, [activeTab, loadAnnouncements, loadWaDevice]);
+
+  const handleLogout = async () => {
+    await logout();
     navigate('/admin/login');
   };
 
-  // Fitur Filter & Pencarian
-  const filteredStudents = students.filter((s) => {
-    const q = searchTerm.toLowerCase();
-    const matchSearch =
-      s.studentName.toLowerCase().includes(q) ||
-      (s.nickname && s.nickname.toLowerCase().includes(q)) ||
-      (s.parentName && s.parentName.toLowerCase().includes(q)) ||
-      (s.parentPhone && s.parentPhone.includes(q)) ||
-      (s.id && s.id.toLowerCase().includes(q));
+  const handleOpenDetail = async (item) => {
+    setSelectedStudent(item);
+    setEditStatus(item.status || 'Menunggu');
+    setEditStatusNote(item.statusNote || '');
+    setWaNotifyMessage('');
+    setStudentHistory([]);
+    setLoadingDetail(true);
+    try {
+      const [detail, history] = await Promise.all([
+        fetchApplicantDetail(item.id),
+        fetchApplicantHistory(item.id).catch(() => []),
+      ]);
+      if (detail) {
+        setSelectedStudent(detail);
+        setEditStatus(detail.status || 'Menunggu');
+        setEditStatusNote(detail.statusNote || '');
+      }
+      setStudentHistory(history);
+    } catch (err) {
+      showToast(err?.message || 'Gagal memuat detail pendaftar.', 'error');
+    } finally {
+      setLoadingDetail(false);
+    }
+  };
 
-    const matchStatus =
-      statusFilter === 'Semua'
-        ? true
-        : statusFilter === 'Menunggu'
-        ? s.status === 'Menunggu' || s.status === 'Diproses'
-        : s.status === statusFilter;
+  const handleQuickStatus = async (id, newStatus) => {
+    try {
+      await updateStudentStatus(id, newStatus);
+      showToast(`Status santri diperbarui menjadi: ${newStatus}`);
+    } catch (err) {
+      showToast(err?.message || 'Gagal memperbarui status.', 'error');
+    }
+  };
 
-    const matchProgram =
-      programFilter === 'Semua' ? true : s.program && s.program.includes(programFilter);
+  const handleSaveDetailStatus = async (e) => {
+    e.preventDefault();
+    if (!selectedStudent) return;
+    setSavingStatus(true);
+    try {
+      await updateStudentStatus(selectedStudent.id, editStatus, editStatusNote);
+      const [detail, history] = await Promise.all([
+        fetchApplicantDetail(selectedStudent.id),
+        fetchApplicantHistory(selectedStudent.id).catch(() => []),
+      ]);
+      if (detail) setSelectedStudent(detail);
+      setStudentHistory(history);
+      showToast(`Status ${selectedStudent.id} berhasil disimpan: ${editStatus}`);
+    } catch (err) {
+      showToast(err?.message || 'Gagal menyimpan pembaruan status.', 'error');
+    } finally {
+      setSavingStatus(false);
+    }
+  };
 
-    return matchSearch && matchStatus && matchProgram;
-  });
+  const handleDocStatusChange = async (docType, verificationStatus) => {
+    if (!selectedStudent) return;
+    try {
+      await updateDocumentStatus(selectedStudent.id, docType, verificationStatus);
+      const detail = await fetchApplicantDetail(selectedStudent.id);
+      if (detail) setSelectedStudent(detail);
+      showToast(`Status dokumen ${docType.toUpperCase()} diperbarui.`);
+    } catch (err) {
+      showToast(err?.message || 'Gagal memperbarui status dokumen.', 'error');
+    }
+  };
 
-  // Fitur Ekspor Data ke CSV (Fitur Nyata & Relevan)
-  const handleExportCSV = () => {
-    if (students.length === 0) {
-      showToast('Tidak ada data untuk diekspor!');
+  const handleNotifyApplicantWa = async () => {
+    if (!selectedStudent) return;
+    setSendingWaNotify(true);
+    try {
+      const res = await notifyApplicantWhatsapp(selectedStudent.id, waNotifyMessage.trim());
+      showToast(res?.message || 'Notifikasi WhatsApp berhasil dikirim ke orang tua.');
+      setWaNotifyMessage('');
+    } catch (err) {
+      showToast(err?.message || 'Gagal mengirim notifikasi WhatsApp.', 'error');
+    } finally {
+      setSendingWaNotify(false);
+    }
+  };
+
+  const handleDeleteStudent = async (id) => {
+    try {
+      await deleteStudent(id);
+      setDeleteConfirmId(null);
+      if (selectedStudent && selectedStudent.id === id) {
+        setSelectedStudent(null);
+      }
+      showToast('Data pendaftar berhasil dihapus.');
+    } catch (err) {
+      showToast(err?.message || 'Gagal menghapus pendaftar.', 'error');
+    }
+  };
+
+  const handleExportCSV = async () => {
+    try {
+      await exportCsv({ status: statusFilter, program: programFilter, search: searchTerm.trim() });
+      showToast('Laporan pendaftaran berhasil diunduh (.CSV)');
+    } catch (err) {
+      showToast(err?.message || 'Gagal mengekspor CSV.', 'error');
+    }
+  };
+
+  // Announcements Handlers
+  const handleSubmitAnnouncement = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingAnnouncementId) {
+        await updateAnnouncement(editingAnnouncementId, annForm);
+        showToast('Pengumuman berhasil diperbarui.');
+      } else {
+        await createAnnouncement(annForm);
+        showToast('Pengumuman baru berhasil diterbitkan.');
+      }
+      setEditingAnnouncementId(null);
+      setAnnForm({
+        publishedDateText: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }),
+        publishedAt: new Date().toISOString().slice(0, 10),
+        category: 'Informasi',
+        title: '',
+        summary: '',
+        bodyContent: '',
+        isPublished: true,
+      });
+      await loadAnnouncements();
+    } catch (err) {
+      showToast(err?.message || 'Gagal menyimpan pengumuman.', 'error');
+    }
+  };
+
+  const handleDeleteAnnouncement = async (id) => {
+    try {
+      await deleteAnnouncement(id);
+      showToast('Pengumuman berhasil dihapus.');
+      await loadAnnouncements();
+    } catch (err) {
+      showToast(err?.message || 'Gagal menghapus pengumuman.', 'error');
+    }
+  };
+
+  // Master Data Handlers
+  const handleSaveInstitution = async (e) => {
+    e.preventDefault();
+    try {
+      await updateInstitutionProfile(instForm);
+      await updatePpdbSetting('registration_open', regOpenFlag);
+      await refreshPublicData();
+      showToast('Profil lembaga & pengaturan pendaftaran berhasil disimpan.');
+    } catch (err) {
+      showToast(err?.message || 'Gagal menyimpan profil lembaga.', 'error');
+    }
+  };
+
+  const handleSaveProgram = async (id) => {
+    try {
+      const draft = programDrafts[id];
+      await updateProgramClass(id, {
+        quotaCapacity: Number(draft.quotaCapacity),
+        ratio: draft.ratio,
+      });
+      await refreshPublicData();
+      await fetchSummary();
+      showToast('Kuota dan rasio program kelas diperbarui.');
+    } catch (err) {
+      showToast(err?.message || 'Gagal memperbarui program kelas.', 'error');
+    }
+  };
+
+  const handleSaveSchedule = async (id) => {
+    try {
+      const draft = scheduleDrafts[id];
+      await updateScheduleStage(id, draft);
+      await refreshPublicData();
+      showToast('Tahapan jadwal PPDB diperbarui.');
+    } catch (err) {
+      showToast(err?.message || 'Gagal memperbarui jadwal PPDB.', 'error');
+    }
+  };
+
+  // Custom WA Handler
+  const handleSendCustomWa = async (e) => {
+    e.preventDefault();
+    if (!waCustomForm.target.trim() || !waCustomForm.message.trim()) {
+      showToast('Nomor tujuan dan isi pesan wajib diisi.', 'error');
       return;
     }
-
-    const headers = ['No,ID Pendaftaran,Nama Lengkap,Nama Panggilan,Jenjang,Orang Tua,No HP,Tgl Daftar,Status,Alamat'];
-    const rows = filteredStudents.map((s, idx) => [
-      idx + 1,
-      `"${s.id}"`,
-      `"${s.studentName}"`,
-      `"${s.nickname || ''}"`,
-      `"${s.program || ''}"`,
-      `"${s.parentName || ''}"`,
-      `"${s.parentPhone || ''}"`,
-      `"${s.registrationDate}"`,
-      `"${s.status}"`,
-      `"${(s.address || '').replace(/"/g, '""')}"`,
-    ].join(','));
-
-    const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers, ...rows].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `PPDB_RA_Fithrah_Insani_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    showToast('Laporan pendaftaran berhasil diunduh (.CSV)');
-  };
-
-  const handleUpdateStatus = (id, newStatus) => {
-    updateStudentStatus(id, newStatus);
-    showToast(`Status santri diperbarui menjadi: ${newStatus}`);
-  };
-
-  const handleDeleteStudent = (id) => {
-    deleteStudent(id);
-    setDeleteConfirmId(null);
-    if (selectedStudent && selectedStudent.id === id) {
-      setSelectedStudent(null);
+    setSendingCustomWa(true);
+    try {
+      const res = await sendCustomWhatsapp({
+        target: waCustomForm.target.trim(),
+        message: waCustomForm.message.trim(),
+      });
+      showToast(res?.message || 'Pesan WhatsApp berhasil dikirim.');
+      setWaCustomForm({ target: '', message: '' });
+      loadWaDevice();
+    } catch (err) {
+      showToast(err?.message || 'Gagal mengirim pesan WhatsApp.', 'error');
+    } finally {
+      setSendingCustomWa(false);
     }
-    showToast('Data pendaftar berhasil dihapus');
+  };
+
+  const stats = summary?.stats || {
+    totalCount: 0,
+    waitingCount: 0,
+    repairCount: 0,
+    acceptedCount: 0,
+    rejectedCount: 0,
+  };
+
+  const renderStatusPill = (status) => {
+    if (status === 'Diterima') {
+      return <span className="pill-status pill-status-success">&bull; Diterima</span>;
+    }
+    if (status === 'Ditolak' || status === 'Tidak Diterima') {
+      return <span className="pill-status pill-status-danger">&bull; {status}</span>;
+    }
+    if (status === 'Perlu Perbaikan') {
+      return <span className="pill-status pill-status-info">&bull; Perlu Perbaikan</span>;
+    }
+    return <span className="pill-status pill-status-warning">&bull; {status || 'Menunggu'}</span>;
   };
 
   return (
     <div className="admin-page-bg">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="admin-toast">
-          <IconCheckCircle size={18} color="#10b981" />
+        <div
+          className="admin-toast"
+          style={{ borderLeftColor: toastType === 'error' ? '#dc2626' : '#10b981' }}
+          role="status"
+        >
+          {toastType === 'error' ? (
+            <IconAlertCircle size={18} color="#dc2626" />
+          ) : (
+            <IconCheckCircle size={18} color="#10b981" />
+          )}
           <span>{toastMessage}</span>
         </div>
       )}
@@ -146,8 +474,13 @@ const AdminDashboard = () => {
               <IconLayoutDashboard size={24} color="var(--color-primary)" />
             </div>
             <div>
-              <h1 className="admin-school-name">{INSTITUTION.name}</h1>
-              <p className="admin-subtitle">Dashboard Administrator PPDB TA {INSTITUTION.year}</p>
+              <h1 className="admin-school-name">
+                {institution.name}
+                <span className="admin-role-pill">{adminUser?.role || 'admin'}</span>
+              </h1>
+              <p className="admin-subtitle">
+                {adminUser?.fullName || adminUser?.username || 'Petugas PPDB'} &bull; Dashboard PPDB TA {institution.year}
+              </p>
             </div>
           </div>
 
@@ -166,299 +499,796 @@ const AdminDashboard = () => {
           </div>
         </header>
 
-        {/* 4 Stats Cards Identik dengan Gambar */}
-        <section className="admin-stats-grid">
-          {/* 1. Total Pendaftar (Ungu) */}
-          <div
-            className={`admin-stat-card ${statusFilter === 'Semua' ? 'stat-card-active' : ''}`}
-            onClick={() => setStatusFilter('Semua')}
-            title="Klik untuk tampilkan semua pendaftar"
+        {/* Navigation Tabs */}
+        <div className="admin-tabs-bar" role="tablist">
+          <button
+            type="button"
+            className={`admin-tab-btn ${activeTab === 'applicants' ? 'active' : ''}`}
+            onClick={() => setActiveTab('applicants')}
           >
-            <div className="admin-stat-icon-wrapper stat-icon-purple">
-              <IconUsers size={22} color="#5e5ce6" />
-            </div>
-            <div className="admin-stat-details">
-              <span className="admin-stat-number">{totalCount}</span>
-              <span className="admin-stat-label">Total Pendaftar</span>
-            </div>
-          </div>
-
-          {/* 2. Menunggu Verifikasi (Kuning) */}
-          <div
-            className={`admin-stat-card ${statusFilter === 'Menunggu' ? 'stat-card-active' : ''}`}
-            onClick={() => setStatusFilter('Menunggu')}
-            title="Klik untuk memfilter status Menunggu"
+            <IconUsers size={16} />
+            <span>Data Pendaftar</span>
+          </button>
+          <button
+            type="button"
+            className={`admin-tab-btn ${activeTab === 'announcements' ? 'active' : ''}`}
+            onClick={() => setActiveTab('announcements')}
           >
-            <div className="admin-stat-icon-wrapper stat-icon-yellow">
-              <IconClock size={22} color="#d97706" />
-            </div>
-            <div className="admin-stat-details">
-              <span className="admin-stat-number">{waitingCount}</span>
-              <span className="admin-stat-label">Menunggu Verifikasi</span>
-            </div>
-          </div>
-
-          {/* 3. Diterima (Hijau) */}
-          <div
-            className={`admin-stat-card ${statusFilter === 'Diterima' ? 'stat-card-active' : ''}`}
-            onClick={() => setStatusFilter('Diterima')}
-            title="Klik untuk memfilter pendaftar Diterima"
+            <IconInfo size={16} />
+            <span>Pengumuman</span>
+          </button>
+          {isSuperAdmin && (
+            <button
+              type="button"
+              className={`admin-tab-btn ${activeTab === 'master' ? 'active' : ''}`}
+              onClick={() => setActiveTab('master')}
+            >
+              <IconSettings size={16} />
+              <span>Master &amp; Pengaturan</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className={`admin-tab-btn ${activeTab === 'whatsapp' ? 'active' : ''}`}
+            onClick={() => setActiveTab('whatsapp')}
           >
-            <div className="admin-stat-icon-wrapper stat-icon-green">
-              <IconCheckCircle size={22} color="#059669" />
-            </div>
-            <div className="admin-stat-details">
-              <span className="admin-stat-number">{acceptedCount}</span>
-              <span className="admin-stat-label">Diterima</span>
-            </div>
-          </div>
+            <IconPhone size={16} />
+            <span>WhatsApp Gateway</span>
+          </button>
+        </div>
 
-          {/* 4. Ditolak (Merah) */}
-          <div
-            className={`admin-stat-card ${statusFilter === 'Ditolak' ? 'stat-card-active' : ''}`}
-            onClick={() => setStatusFilter('Ditolak')}
-            title="Klik untuk memfilter pendaftar Ditolak"
-          >
-            <div className="admin-stat-icon-wrapper stat-icon-red">
-              <IconAlertCircle size={22} color="#dc2626" />
-            </div>
-            <div className="admin-stat-details">
-              <span className="admin-stat-number">{rejectedCount}</span>
-              <span className="admin-stat-label">Ditolak</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Main Table Card */}
-        <main className="admin-main-card">
-          <div className="admin-card-header">
-            <div className="admin-card-title-group">
-              <div className="admin-table-icon">
-                <IconFileText size={18} color="var(--color-primary)" />
+        {/* TAB 1: DATA PENDAFTAR */}
+        {activeTab === 'applicants' && (
+          <>
+            <section className="admin-stats-grid">
+              <div
+                className={`admin-stat-card ${statusFilter === 'Semua' ? 'stat-card-active' : ''}`}
+                onClick={() => { setStatusFilter('Semua'); setPage(1); }}
+                title="Klik untuk tampilkan semua pendaftar"
+              >
+                <div className="admin-stat-icon-wrapper stat-icon-purple">
+                  <IconUsers size={22} color="#5e5ce6" />
+                </div>
+                <div className="admin-stat-details">
+                  <span className="admin-stat-number">{stats.totalCount}</span>
+                  <span className="admin-stat-label">Total Pendaftar</span>
+                </div>
               </div>
-              <div>
-                <h2 className="admin-section-heading">Daftar Peserta Didik Baru</h2>
-                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                  Filter aktif: <strong>Status: {statusFilter}</strong> &bull; <strong>Jenjang: {programFilter}</strong>
+
+              <div
+                className={`admin-stat-card ${statusFilter === 'Menunggu' ? 'stat-card-active' : ''}`}
+                onClick={() => { setStatusFilter('Menunggu'); setPage(1); }}
+                title="Klik untuk memfilter status Menunggu / Diproses"
+              >
+                <div className="admin-stat-icon-wrapper stat-icon-yellow">
+                  <IconClock size={22} color="#d97706" />
+                </div>
+                <div className="admin-stat-details">
+                  <span className="admin-stat-number">{stats.waitingCount}</span>
+                  <span className="admin-stat-label">Menunggu / Diproses</span>
+                </div>
+              </div>
+
+              <div
+                className={`admin-stat-card ${statusFilter === 'Diterima' ? 'stat-card-active' : ''}`}
+                onClick={() => { setStatusFilter('Diterima'); setPage(1); }}
+                title="Klik untuk memfilter pendaftar Diterima"
+              >
+                <div className="admin-stat-icon-wrapper stat-icon-green">
+                  <IconCheckCircle size={22} color="#059669" />
+                </div>
+                <div className="admin-stat-details">
+                  <span className="admin-stat-number">{stats.acceptedCount}</span>
+                  <span className="admin-stat-label">Diterima</span>
+                </div>
+              </div>
+
+              <div
+                className={`admin-stat-card ${statusFilter === 'Ditolak' ? 'stat-card-active' : ''}`}
+                onClick={() => { setStatusFilter('Ditolak'); setPage(1); }}
+                title="Klik untuk memfilter pendaftar Ditolak"
+              >
+                <div className="admin-stat-icon-wrapper stat-icon-red">
+                  <IconAlertCircle size={22} color="#dc2626" />
+                </div>
+                <div className="admin-stat-details">
+                  <span className="admin-stat-number">{stats.rejectedCount}</span>
+                  <span className="admin-stat-label">Ditolak</span>
+                </div>
+              </div>
+            </section>
+
+            <main className="admin-main-card">
+              <div className="admin-card-header">
+                <div className="admin-card-title-group">
+                  <div className="admin-table-icon">
+                    <IconFileText size={18} color="var(--color-primary)" />
+                  </div>
+                  <div>
+                    <h2 className="admin-section-heading">Daftar Peserta Didik Baru</h2>
+                    <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                      Status: <strong>{statusFilter}</strong> &bull; Jenjang: <strong>{programFilter}</strong>
+                      {stats.repairCount > 0 && (
+                        <>
+                          {' '}&bull;{' '}
+                          <button
+                            type="button"
+                            onClick={() => { setStatusFilter('Perlu Perbaikan'); setPage(1); }}
+                            style={{ background: 'none', border: 'none', color: '#be185d', fontWeight: 600, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                          >
+                            {stats.repairCount} Perlu Perbaikan
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="admin-toolbar-right">
+                  <div className="admin-filter-group">
+                    <IconFilter size={14} color="#64748b" />
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+                      className="admin-select-filter"
+                      aria-label="Filter status pendaftaran"
+                    >
+                      <option value="Semua">Semua Status</option>
+                      <option value="Menunggu">Menunggu / Diproses</option>
+                      <option value="Diproses">Diproses</option>
+                      <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                      <option value="Diterima">Diterima</option>
+                      <option value="Ditolak">Ditolak</option>
+                    </select>
+                  </div>
+
+                  <div className="admin-filter-group">
+                    <select
+                      value={programFilter}
+                      onChange={(e) => { setProgramFilter(e.target.value); setPage(1); }}
+                      className="admin-select-filter"
+                      aria-label="Filter jenjang kelas"
+                    >
+                      <option value="Semua">Semua Jenjang</option>
+                      <option value="KB">Kelompok Bermain (KB)</option>
+                      <option value="RA Kelompok A">RA Kelompok A</option>
+                      <option value="RA Kelompok B">RA Kelompok B</option>
+                    </select>
+                  </div>
+
+                  <div className="admin-search-box">
+                    <IconSearch size={15} color="#888" />
+                    <input
+                      type="text"
+                      placeholder="Cari santri, wali, HP..."
+                      value={searchTerm}
+                      onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
+                      className="admin-search-input"
+                    />
+                  </div>
+
+                  <span className="admin-badge-count">{meta.total ?? students.length} Data</span>
+                </div>
+              </div>
+
+              <div className="admin-table-container">
+                <table className="admin-custom-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '40px' }}>No</th>
+                      <th>
+                        <span className="th-with-icon">
+                          <IconUserRound size={14} /> Nama Anak
+                        </span>
+                      </th>
+                      <th>
+                        <span className="th-with-icon">
+                          <IconUsers size={14} /> Orang Tua
+                        </span>
+                      </th>
+                      <th>
+                        <span className="th-with-icon">
+                          <IconPhone size={14} /> No. HP
+                        </span>
+                      </th>
+                      <th>
+                        <span className="th-with-icon">
+                          <IconCalendarDays size={14} /> Tgl Daftar
+                        </span>
+                      </th>
+                      <th>
+                        <span className="th-with-icon">
+                          <IconFlag size={14} /> Status
+                        </span>
+                      </th>
+                      <th>
+                        <span className="th-with-icon">
+                          <IconEye size={14} /> Detail
+                        </span>
+                      </th>
+                      <th>
+                        <span className="th-with-icon">
+                          <IconSettings size={14} /> Aksi
+                        </span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {isLoading ? (
+                      <tr>
+                        <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                          Memuat data pendaftar dari server...
+                        </td>
+                      </tr>
+                    ) : students.length === 0 ? (
+                      <tr>
+                        <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                          <div style={{ marginBottom: '8px' }}>
+                            <IconSearch size={28} color="#94a3b8" />
+                          </div>
+                          <strong>Tidak ada data santri yang sesuai kriteria pencarian atau filter.</strong>
+                          <div style={{ fontSize: '0.82rem', marginTop: '4px' }}>
+                            Coba ubah kata kunci atau setel filter kembali ke "Semua".
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      students.map((item, index) => {
+                        const isPending = item.status === 'Menunggu' || item.status === 'Diproses' || item.status === 'Perlu Perbaikan';
+                        const rowNumber = ((meta.page || 1) - 1) * (meta.limit || 20) + index + 1;
+
+                        return (
+                          <tr key={item.id}>
+                            <td style={{ color: '#888', fontWeight: 600 }}>{rowNumber}</td>
+                            <td>
+                              <strong>{item.nickname || item.studentName}</strong>
+                              {item.nickname && item.studentName !== item.nickname && (
+                                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{item.studentName}</div>
+                              )}
+                              <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                                {item.id} &bull; {item.program}
+                              </div>
+                            </td>
+                            <td>{item.parentName}</td>
+                            <td>
+                              <a
+                                href={`https://wa.me/${(item.parentPhone || '').replace(/\D/g, '').replace(/^0/, '62')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="phone-link"
+                                title="Hubungi via WhatsApp"
+                              >
+                                {item.parentPhone}
+                              </a>
+                            </td>
+                            <td>{item.registrationDate}</td>
+                            <td>{renderStatusPill(item.status)}</td>
+                            <td>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenDetail(item)}
+                                className="btn-table-view"
+                                title="Lihat kelengkapan berkas, histori & verifikasi"
+                              >
+                                <IconEye size={16} />
+                              </button>
+                            </td>
+                            <td>
+                              <div className="admin-actions-cell">
+                                {isPending ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleQuickStatus(item.id, 'Diterima')}
+                                      className="btn-action-accept"
+                                      title="Terima pendaftaran siswa ini"
+                                    >
+                                      <IconCheck size={13} /> Terima
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleQuickStatus(item.id, 'Ditolak')}
+                                      className="btn-action-reject"
+                                      title="Tolak pendaftaran siswa ini"
+                                    >
+                                      <IconX size={13} /> Tolak
+                                    </button>
+                                  </>
+                                ) : (
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span className="text-verified-label">● Terverifikasi</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenDetail(item)}
+                                      className="btn-action-reset"
+                                      title="Kelola status & catatan"
+                                    >
+                                      Ubah
+                                    </button>
+                                  </div>
+                                )}
+
+                                {isSuperAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleteConfirmId(item.id)}
+                                    className="btn-action-delete"
+                                    title="Hapus data santri ini"
+                                  >
+                                    <IconTrash size={13} color="#ef4444" />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {meta.totalPages > 1 && (
+                <div className="admin-pagination">
+                  <span>
+                    Halaman {meta.page} dari {meta.totalPages} (Total {meta.total} pendaftar)
+                  </span>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline"
+                      disabled={page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Sebelumnya
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline"
+                      disabled={page >= meta.totalPages}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Berikutnya
+                    </button>
+                  </div>
+                </div>
+              )}
+            </main>
+          </>
+        )}
+
+        {/* TAB 2: KELOLA PENGUMUMAN */}
+        {activeTab === 'announcements' && (
+          <main className="admin-main-card">
+            <div className="admin-card-header">
+              <div className="admin-card-title-group">
+                <div className="admin-table-icon">
+                  <IconInfo size={18} color="var(--color-primary)" />
+                </div>
+                <div>
+                  <h2 className="admin-section-heading">Manajemen Pengumuman &amp; Surat Edaran</h2>
+                  <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                    Terbitkan atau perbarui pengumuman resmi yang tampil di halaman Pengumuman PPDB
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="admin-toolbar-right">
-              {/* Filter Status Dropdown */}
-              <div className="admin-filter-group">
-                <IconFilter size={14} color="#64748b" />
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="admin-select-filter"
-                  aria-label="Filter status pendaftaran"
-                >
-                  <option value="Semua">Semua Status</option>
-                  <option value="Menunggu">Menunggu Verifikasi</option>
-                  <option value="Diterima">Diterima</option>
-                  <option value="Ditolak">Ditolak</option>
-                </select>
-              </div>
+            <div className="admin-panel-grid">
+              <form onSubmit={handleSubmitAnnouncement} className="admin-subcard">
+                <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem' }}>
+                  {editingAnnouncementId ? 'Edit Pengumuman' : 'Buat Pengumuman Baru'}
+                </h3>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ann-title">Judul Pengumuman</label>
+                  <input
+                    id="ann-title"
+                    type="text"
+                    className="input-field"
+                    required
+                    value={annForm.title}
+                    onChange={(e) => setAnnForm((p) => ({ ...p, title: e.target.value }))}
+                  />
+                </div>
+                <div className="grid grid-2">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="ann-category">Kategori</label>
+                    <select
+                      id="ann-category"
+                      className="input-field"
+                      value={annForm.category}
+                      onChange={(e) => setAnnForm((p) => ({ ...p, category: e.target.value }))}
+                    >
+                      <option value="Informasi">Informasi</option>
+                      <option value="Jadwal">Jadwal</option>
+                      <option value="PPDB">PPDB</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="ann-date-text">Label Tanggal</label>
+                    <input
+                      id="ann-date-text"
+                      type="text"
+                      className="input-field"
+                      required
+                      value={annForm.publishedDateText}
+                      onChange={(e) => setAnnForm((p) => ({ ...p, publishedDateText: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ann-summary">Ringkasan</label>
+                  <textarea
+                    id="ann-summary"
+                    className="input-field"
+                    required
+                    value={annForm.summary}
+                    onChange={(e) => setAnnForm((p) => ({ ...p, summary: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ann-body">Isi Lengkap Surat Edaran</label>
+                  <textarea
+                    id="ann-body"
+                    className="input-field"
+                    value={annForm.bodyContent}
+                    onChange={(e) => setAnnForm((p) => ({ ...p, bodyContent: e.target.value }))}
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button type="submit" className="btn btn-primary btn-sm">
+                    {editingAnnouncementId ? 'Simpan Perubahan' : 'Terbitkan Pengumuman'}
+                  </button>
+                  {editingAnnouncementId && (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        setEditingAnnouncementId(null);
+                        setAnnForm({
+                          publishedDateText: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }),
+                          publishedAt: new Date().toISOString().slice(0, 10),
+                          category: 'Informasi',
+                          title: '',
+                          summary: '',
+                          bodyContent: '',
+                          isPublished: true,
+                        });
+                      }}
+                    >
+                      Batal Edit
+                    </button>
+                  )}
+                </div>
+              </form>
 
-              {/* Filter Jenjang Dropdown */}
-              <div className="admin-filter-group">
-                <select
-                  value={programFilter}
-                  onChange={(e) => setProgramFilter(e.target.value)}
-                  className="admin-select-filter"
-                  aria-label="Filter jenjang kelas"
-                >
-                  <option value="Semua">Semua Jenjang</option>
-                  <option value="KB">Kelompok Bermain (KB)</option>
-                  <option value="RA Kelompok A">RA Kelompok A</option>
-                  <option value="RA Kelompok B">RA Kelompok B</option>
-                </select>
-              </div>
-
-              {/* Input Pencarian */}
-              <div className="admin-search-box">
-                <IconSearch size={15} color="#888" />
-                <input
-                  type="text"
-                  placeholder="Cari santri, wali, HP..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="admin-search-input"
-                />
-              </div>
-
-              <span className="admin-badge-count">{filteredStudents.length} Data</span>
-            </div>
-          </div>
-
-          <div className="admin-table-container">
-            <table className="admin-custom-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '40px' }}>No</th>
-                  <th>
-                    <span className="th-with-icon">
-                      <IconUserRound size={14} /> Nama Anak
-                    </span>
-                  </th>
-                  <th>
-                    <span className="th-with-icon">
-                      <IconUsers size={14} /> Orang Tua
-                    </span>
-                  </th>
-                  <th>
-                    <span className="th-with-icon">
-                      <IconPhone size={14} /> No. HP
-                    </span>
-                  </th>
-                  <th>
-                    <span className="th-with-icon">
-                      <IconCalendarDays size={14} /> Tgl Daftar
-                    </span>
-                  </th>
-                  <th>
-                    <span className="th-with-icon">
-                      <IconFlag size={14} /> Status
-                    </span>
-                  </th>
-                  <th>
-                    <span className="th-with-icon">
-                      <IconEye size={14} /> Bukti
-                    </span>
-                  </th>
-                  <th>
-                    <span className="th-with-icon">
-                      <IconSettings size={14} /> Aksi
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredStudents.length === 0 ? (
-                  <tr>
-                    <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
-                      <div style={{ marginBottom: '8px' }}>
-                        <IconSearch size={28} color="#94a3b8" />
-                      </div>
-                      <strong>Tidak ada data santri yang sesuai kriteria pencarian atau filter.</strong>
-                      <div style={{ fontSize: '0.82rem', marginTop: '4px' }}>
-                        Coba ubah kata kunci atau setel filter kembali ke "Semua".
-                      </div>
-                    </td>
-                  </tr>
+              <div className="admin-subcard">
+                <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem' }}>
+                  Daftar Pengumuman ({announcements.length})
+                </h3>
+                {loadingAnnouncements ? (
+                  <p className="text-muted">Memuat daftar pengumuman...</p>
                 ) : (
-                  filteredStudents.map((item, index) => {
-                    const isMenunggu = item.status === 'Menunggu' || item.status === 'Diproses';
-                    const isDiterima = item.status === 'Diterima';
-                    const isDitolak = item.status === 'Ditolak';
-
-                    return (
-                      <tr key={item.id}>
-                        <td style={{ color: '#888', fontWeight: 600 }}>{index + 1}</td>
-                        <td>
-                          <strong>{item.nickname || item.studentName}</strong>
-                          {item.nickname && item.studentName !== item.nickname && (
-                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{item.studentName}</div>
-                          )}
-                          <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{item.program}</div>
-                        </td>
-                        <td>{item.parentName}</td>
-                        <td>
-                          <a
-                            href={`https://wa.me/${(item.parentPhone || '').replace(/\D/g, '')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="phone-link"
-                            title="Hubungi via WhatsApp"
-                          >
-                            {item.parentPhone}
-                          </a>
-                        </td>
-                        <td>{item.registrationDate}</td>
-                        <td>
-                          {isMenunggu && (
-                            <span className="pill-status pill-status-warning">
-                              &bull; Menunggu
-                            </span>
-                          )}
-                          {isDiterima && (
-                            <span className="pill-status pill-status-success">
-                              &bull; Diterima
-                            </span>
-                          )}
-                          {isDitolak && (
-                            <span className="pill-status pill-status-danger">
-                              &bull; Ditolak
-                            </span>
-                          )}
-                        </td>
-                        <td>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {announcements.map((item) => (
+                      <div key={item.id} style={{ background: '#fff', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <div className="flex-between" style={{ marginBottom: '6px', gap: '8px' }}>
+                          <span className="badge badge-official">{item.category}</span>
+                          <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{item.date}</span>
+                        </div>
+                        <strong style={{ display: 'block', fontSize: '0.92rem', marginBottom: '4px' }}>{item.title}</strong>
+                        <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 10px 0' }}>{item.summary}</p>
+                        <div style={{ display: 'flex', gap: '8px' }}>
                           <button
                             type="button"
-                            onClick={() => setSelectedStudent(item)}
-                            className="btn-table-view"
-                            title="Lihat kelengkapan berkas & biodata santri"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => {
+                              setEditingAnnouncementId(item.id);
+                              setAnnForm({
+                                publishedDateText: item.date || '',
+                                publishedAt: item.publishedAt || new Date().toISOString().slice(0, 10),
+                                category: item.category || 'Informasi',
+                                title: item.title || '',
+                                summary: item.summary || '',
+                                bodyContent: item.bodyContent || '',
+                                isPublished: true,
+                              });
+                            }}
                           >
-                            <IconEye size={16} />
+                            Edit
                           </button>
-                        </td>
-                        <td>
-                          <div className="admin-actions-cell">
-                            {isMenunggu ? (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateStatus(item.id, 'Diterima')}
-                                  className="btn-action-accept"
-                                  title="Terima pendaftaran siswa ini"
-                                >
-                                  <IconCheck size={13} /> Terima
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateStatus(item.id, 'Ditolak')}
-                                  className="btn-action-reject"
-                                  title="Tolak pendaftaran siswa ini"
-                                >
-                                  <IconX size={13} /> Tolak
-                                </button>
-                              </>
-                            ) : (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span className="text-verified-label">
-                                  ● Terverifikasi
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateStatus(item.id, 'Menunggu')}
-                                  className="btn-action-reset"
-                                  title="Ubah status kembali ke Menunggu"
-                                >
-                                  Ubah
-                                </button>
-                              </div>
-                            )}
-
-                            {/* Tombol Hapus (Fitur Tambahan Relevan) */}
+                          {isSuperAdmin && (
                             <button
                               type="button"
-                              onClick={() => setDeleteConfirmId(item.id)}
-                              className="btn-action-delete"
-                              title="Hapus data santri ini"
+                              className="btn-action-reject"
+                              onClick={() => handleDeleteAnnouncement(item.id)}
                             >
-                              <IconTrash size={13} color="#ef4444" />
+                              <IconTrash size={13} /> Hapus
                             </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </main>
+              </div>
+            </div>
+          </main>
+        )}
+
+        {/* TAB 3: MASTER DATA & PENGATURAN (ADMIN ONLY) */}
+        {activeTab === 'master' && isSuperAdmin && (
+          <main className="admin-main-card">
+            <div className="admin-card-header">
+              <div className="admin-card-title-group">
+                <div className="admin-table-icon">
+                  <IconSettings size={18} color="var(--color-primary)" />
+                </div>
+                <div>
+                  <h2 className="admin-section-heading">Master Data Lembaga, Kuota &amp; Jadwal PPDB</h2>
+                  <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                    Perubahan langsung tersinkron ke halaman publik Beranda, Pendaftaran, dan Footer
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-panel-grid">
+              <form onSubmit={handleSaveInstitution} className="admin-subcard">
+                <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem' }}>Profil Operasional &amp; Status PPDB</h3>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="inst-period">Periode Gelombang Aktif</label>
+                  <input
+                    id="inst-period"
+                    type="text"
+                    className="input-field"
+                    value={instForm.period}
+                    onChange={(e) => setInstForm((p) => ({ ...p, period: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="inst-hours">Jam Layanan Sekretariat</label>
+                  <input
+                    id="inst-hours"
+                    type="text"
+                    className="input-field"
+                    value={instForm.hours}
+                    onChange={(e) => setInstForm((p) => ({ ...p, hours: e.target.value }))}
+                  />
+                </div>
+                <div className="grid grid-2">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="inst-phone">No. Telepon / WA</label>
+                    <input
+                      id="inst-phone"
+                      type="text"
+                      className="input-field"
+                      value={instForm.phone}
+                      onChange={(e) => setInstForm((p) => ({ ...p, phone: e.target.value }))}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="inst-email">Email Resmi</label>
+                    <input
+                      id="inst-email"
+                      type="email"
+                      className="input-field"
+                      value={instForm.email}
+                      onChange={(e) => setInstForm((p) => ({ ...p, email: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <input
+                    id="reg-open-toggle"
+                    type="checkbox"
+                    checked={regOpenFlag}
+                    onChange={(e) => setRegOpenFlag(e.target.checked)}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <label htmlFor="reg-open-toggle" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+                    Buka Formulir Pendaftaran Online (`registration_open`)
+                  </label>
+                </div>
+                <button type="submit" className="btn btn-primary btn-sm">
+                  Simpan Profil &amp; Pengaturan
+                </button>
+              </form>
+
+              <div className="admin-subcard">
+                <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem' }}>Kuota &amp; Rasio Program Kelas</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {classes.map((cls) => {
+                    const draft = programDrafts[cls.id] || { quotaCapacity: cls.quotaCapacity ?? 20, ratio: cls.ratio || '' };
+                    return (
+                      <div key={cls.id || cls.name} style={{ background: '#fff', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <strong style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem' }}>{cls.name}</strong>
+                        <div className="grid grid-2" style={{ gap: '8px' }}>
+                          <div>
+                            <label className="form-label" style={{ fontSize: '0.78rem' }}>Kuota (Santri)</label>
+                            <input
+                              type="number"
+                              min="1"
+                              className="input-field"
+                              value={draft.quotaCapacity}
+                              onChange={(e) =>
+                                setProgramDrafts((p) => ({
+                                  ...p,
+                                  [cls.id]: { ...draft, quotaCapacity: e.target.value },
+                                }))
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="form-label" style={{ fontSize: '0.78rem' }}>Rasio Pembimbing</label>
+                            <input
+                              type="text"
+                              className="input-field"
+                              value={draft.ratio}
+                              onChange={(e) =>
+                                setProgramDrafts((p) => ({
+                                  ...p,
+                                  [cls.id]: { ...draft, ratio: e.target.value },
+                                }))
+                              }
+                            />
+                          </div>
+                        </div>
+                        {cls.id && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{ marginTop: '8px' }}
+                            onClick={() => handleSaveProgram(cls.id)}
+                          >
+                            Simpan Kelas
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-subcard" style={{ marginTop: '20px' }}>
+              <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem' }}>Jadwal Tahapan PPDB</h3>
+              <div className="grid grid-2">
+                {schedules.map((sch) => {
+                  const draft = scheduleDrafts[sch.id] || { stage: sch.stage, date: sch.date, status: sch.status };
+                  return (
+                    <div key={sch.id || sch.stage} style={{ background: '#fff', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                      <div className="form-group" style={{ marginBottom: '8px' }}>
+                        <label className="form-label" style={{ fontSize: '0.78rem' }}>Nama Tahapan</label>
+                        <input
+                          type="text"
+                          className="input-field"
+                          value={draft.stage}
+                          onChange={(e) =>
+                            setScheduleDrafts((p) => ({ ...p, [sch.id]: { ...draft, stage: e.target.value } }))
+                          }
+                        />
+                      </div>
+                      <div className="grid grid-2" style={{ gap: '8px' }}>
+                        <div>
+                          <label className="form-label" style={{ fontSize: '0.78rem' }}>Tanggal</label>
+                          <input
+                            type="text"
+                            className="input-field"
+                            value={draft.date}
+                            onChange={(e) =>
+                              setScheduleDrafts((p) => ({ ...p, [sch.id]: { ...draft, date: e.target.value } }))
+                            }
+                          />
+                        </div>
+                        <div>
+                          <label className="form-label" style={{ fontSize: '0.78rem' }}>Status</label>
+                          <input
+                            type="text"
+                            className="input-field"
+                            value={draft.status}
+                            onChange={(e) =>
+                              setScheduleDrafts((p) => ({ ...p, [sch.id]: { ...draft, status: e.target.value } }))
+                            }
+                          />
+                        </div>
+                      </div>
+                      {sch.id && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          style={{ marginTop: '8px' }}
+                          onClick={() => handleSaveSchedule(sch.id)}
+                        >
+                          Update Jadwal
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </main>
+        )}
+
+        {/* TAB 4: WHATSAPP GATEWAY (FONNTE) */}
+        {activeTab === 'whatsapp' && (
+          <main className="admin-main-card">
+            <div className="admin-card-header">
+              <div className="admin-card-title-group">
+                <div className="admin-table-icon">
+                  <IconPhone size={18} color="var(--color-primary)" />
+                </div>
+                <div>
+                  <h2 className="admin-section-heading">WhatsApp Gateway (Fonnte)</h2>
+                  <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                    Pantau status koneksi perangkat Fonnte dan kirim pesan WhatsApp kepada wali santri
+                  </div>
+                </div>
+              </div>
+              <button type="button" className="btn btn-outline btn-sm" onClick={loadWaDevice} disabled={loadingWaDevice}>
+                <IconRefresh size={14} />
+                <span>{loadingWaDevice ? 'Memeriksa...' : 'Refresh Status Device'}</span>
+              </button>
+            </div>
+
+            <div className="admin-panel-grid">
+              <div className="admin-subcard">
+                <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem' }}>Status Perangkat Terhubung</h3>
+                {loadingWaDevice ? (
+                  <p className="text-muted">Memeriksa koneksi Fonnte...</p>
+                ) : waDevice ? (
+                  <div style={{ display: 'grid', gap: '8px', fontSize: '0.88rem' }}>
+                    <div>
+                      <strong>Status Koneksi:</strong>{' '}
+                      <span className={`pill-status ${waDevice.connected ? 'pill-status-success' : 'pill-status-danger'}`}>
+                        {waDevice.connected ? 'Terhubung' : 'Terputus'} ({waDevice.deviceStatus || '-'})
+                      </span>
+                    </div>
+                    <div><strong>Nomor Perangkat:</strong> {waDevice.device || '-'}</div>
+                    <div><strong>Nama Perangkat:</strong> {waDevice.name || '-'}</div>
+                    <div><strong>Paket / Sisa Kuota:</strong> {waDevice.package || '-'} ({waDevice.quota ?? '-'} pesan)</div>
+                    <div><strong>Masa Aktif:</strong> {waDevice.expired || '-'}</div>
+                    <div><strong>Terkirim:</strong> {waDevice.messagesSent ?? 0} pesan</div>
+                  </div>
+                ) : (
+                  <p className="text-muted">Status perangkat Fonnte tidak tersedia.</p>
+                )}
+              </div>
+
+              <form onSubmit={handleSendCustomWa} className="admin-subcard">
+                <h3 style={{ margin: '0 0 12px 0', fontSize: '1rem' }}>Kirim Pesan WhatsApp Kustom</h3>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="wa-target">Nomor Tujuan WhatsApp</label>
+                  <input
+                    id="wa-target"
+                    type="text"
+                    className="input-field"
+                    placeholder="Contoh: 081234567890"
+                    value={waCustomForm.target}
+                    onChange={(e) => setWaCustomForm((p) => ({ ...p, target: e.target.value }))}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="wa-message">Isi Pesan</label>
+                  <textarea
+                    id="wa-message"
+                    className="input-field"
+                    placeholder="Assalamu'alaikum Wr. Wb. ..."
+                    value={waCustomForm.message}
+                    onChange={(e) => setWaCustomForm((p) => ({ ...p, message: e.target.value }))}
+                    required
+                  />
+                </div>
+                <button type="submit" className="btn btn-primary btn-sm" disabled={sendingCustomWa}>
+                  <IconPhone size={14} />
+                  <span>{sendingCustomWa ? 'Mengirim...' : 'Kirim Pesan WhatsApp'}</span>
+                </button>
+              </form>
+            </div>
+          </main>
+        )}
 
         {/* Modal Konfirmasi Hapus Data */}
         {deleteConfirmId && (
@@ -479,7 +1309,7 @@ const AdminDashboard = () => {
               </div>
               <div className="admin-modal-body">
                 <p style={{ margin: '0 0 12px 0', fontSize: '0.9rem', color: '#4b5563' }}>
-                  Apakah Anda yakin ingin menghapus data santri ini secara permanen dari sistem PPDB?
+                  Apakah Anda yakin ingin menghapus data santri <strong>{deleteConfirmId}</strong> secara permanen dari database PPDB?
                 </p>
                 <div style={{ fontSize: '0.82rem', color: '#6b7280' }}>
                   Tindakan ini tidak dapat dibatalkan.
@@ -505,14 +1335,14 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* Modal Detail Berkas & Biodata Pendaftar */}
+        {/* Modal Detail Berkas, Status, Histori & Notifikasi WA */}
         {selectedStudent && (
           <div className="admin-modal-overlay" onClick={() => setSelectedStudent(null)}>
-            <div className="admin-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal-card admin-modal-card-lg" onClick={(e) => e.stopPropagation()}>
               <div className="admin-modal-header">
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--color-primary)' }}>
-                    Detail Berkas & Data Pendaftar
+                    Detail Berkas &amp; Verifikasi Pendaftar
                   </h3>
                   <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '4px' }}>
                     ID: <strong>{selectedStudent.id}</strong> &bull; {selectedStudent.studentName}
@@ -532,7 +1362,7 @@ const AdminDashboard = () => {
                 <div className="modal-info-grid">
                   <div>
                     <strong>Jenjang Pilihan:</strong>
-                    <div>{selectedStudent.program || 'RA Kelompok A'}</div>
+                    <div>{selectedStudent.program || '-'}</div>
                   </div>
                   <div>
                     <strong>NIK Santri:</strong>
@@ -540,13 +1370,13 @@ const AdminDashboard = () => {
                   </div>
                   <div>
                     <strong>Jenis Kelamin:</strong>
-                    <div>{selectedStudent.gender || 'Laki-laki'}</div>
+                    <div>{selectedStudent.gender || '-'}</div>
                   </div>
                   <div>
                     <strong>No. WhatsApp Orang Tua:</strong>
                     <div>
                       <a
-                        href={`https://wa.me/${(selectedStudent.parentPhone || '').replace(/\D/g, '')}`}
+                        href={`https://wa.me/${(selectedStudent.parentPhone || '').replace(/\D/g, '').replace(/^0/, '62')}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{ color: '#059669', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
@@ -562,33 +1392,134 @@ const AdminDashboard = () => {
                   </div>
                 </div>
 
+                {/* Verifikasi Dokumen */}
                 <div style={{ marginTop: '20px' }}>
                   <h4 style={{ margin: '0 0 10px 0', fontSize: '0.95rem', color: '#333' }}>
-                    Dokumen Persyaratan yang Diunggah:
+                    Dokumen Persyaratan ({loadingDetail ? 'Memuat...' : 'Verifikasi'}):
                   </h4>
-                  <ul className="modal-doc-list">
-                    <li>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <IconFileText size={16} color="var(--color-primary)" />
-                        Kartu Keluarga (KK)
-                      </span>
-                      <span className="doc-pill-ready">Tersedia: {selectedStudent.documents?.kk || 'kk_file.pdf'}</span>
-                    </li>
-                    <li>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <IconFileText size={16} color="var(--color-primary)" />
-                        Akta Kelahiran
-                      </span>
-                      <span className="doc-pill-ready">Tersedia: {selectedStudent.documents?.akta || 'akta_file.pdf'}</span>
-                    </li>
-                    <li>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <IconFileText size={16} color="var(--color-primary)" />
-                        Pas Foto Santri (3x4)
-                      </span>
-                      <span className="doc-pill-ready">Tersedia: {selectedStudent.documents?.foto || 'foto_file.jpg'}</span>
-                    </li>
-                  </ul>
+                  {Array.isArray(selectedStudent.documents) ? (
+                    <ul className="modal-doc-list">
+                      {selectedStudent.documents.map((doc) => (
+                        <li key={doc.type} style={{ flexWrap: 'wrap', gap: '8px' }}>
+                          <div>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600 }}>
+                              <IconFileText size={16} color="var(--color-primary)" />
+                              {doc.name}
+                            </span>
+                            <div style={{ fontSize: '0.76rem', color: '#64748b', marginLeft: '24px' }}>
+                              File: {doc.fileName}
+                            </div>
+                          </div>
+                          <select
+                            className="admin-select-filter"
+                            style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '4px 8px' }}
+                            value={doc.verificationStatus || 'Sedang Ditinjau'}
+                            onChange={(e) => handleDocStatusChange(doc.type, e.target.value)}
+                            aria-label={`Status dokumen ${doc.name}`}
+                          >
+                            {DOC_STATUS_OPTIONS.map((opt) => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ul className="modal-doc-list">
+                      <li>
+                        <span>Kartu Keluarga (KK)</span>
+                        <span className="doc-pill-ready">{selectedStudent.documents?.kk || '-'}</span>
+                      </li>
+                      <li>
+                        <span>Akta Kelahiran</span>
+                        <span className="doc-pill-ready">{selectedStudent.documents?.akta || '-'}</span>
+                      </li>
+                      <li>
+                        <span>Pas Foto Santri (3x4)</span>
+                        <span className="doc-pill-ready">{selectedStudent.documents?.foto || '-'}</span>
+                      </li>
+                    </ul>
+                  )}
+                </div>
+
+                {/* Form Update Status & Catatan Panitia */}
+                <form onSubmit={handleSaveDetailStatus} className="admin-subcard" style={{ marginTop: '20px' }}>
+                  <h4 style={{ margin: '0 0 10px 0', fontSize: '0.95rem' }}>Pembaruan Status &amp; Catatan Panitia</h4>
+                  <div className="form-group" style={{ marginBottom: '10px' }}>
+                    <label className="form-label" htmlFor="detail-status-select">Status Pendaftaran</label>
+                    <select
+                      id="detail-status-select"
+                      className="input-field"
+                      value={editStatus}
+                      onChange={(e) => setEditStatus(e.target.value)}
+                    >
+                      {STATUS_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-group" style={{ marginBottom: '12px' }}>
+                    <label className="form-label" htmlFor="detail-status-note">Catatan Panitia (tampil pada Cek Status)</label>
+                    <textarea
+                      id="detail-status-note"
+                      className="input-field"
+                      value={editStatusNote}
+                      onChange={(e) => setEditStatusNote(e.target.value)}
+                      placeholder="Masukkan keterangan hasil verifikasi atau instruksi perbaikan berkas..."
+                    />
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={savingStatus}>
+                    <IconCheck size={14} />
+                    <span>{savingStatus ? 'Menyimpan...' : 'Simpan Status & Catatan'}</span>
+                  </button>
+                </form>
+
+                {/* Kirim Notifikasi WhatsApp ke Orang Tua */}
+                <div className="admin-subcard" style={{ marginTop: '16px' }}>
+                  <h4 style={{ margin: '0 0 8px 0', fontSize: '0.95rem' }}>Kirim Notifikasi WhatsApp (Fonnte)</h4>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <input
+                      type="text"
+                      className="input-field"
+                      style={{ flex: 1, minWidth: '200px' }}
+                      placeholder="Kosongkan untuk pakai template status otomatis..."
+                      value={waNotifyMessage}
+                      onChange={(e) => setWaNotifyMessage(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={handleNotifyApplicantWa}
+                      disabled={sendingWaNotify}
+                    >
+                      <IconPhone size={14} />
+                      <span>{sendingWaNotify ? 'Mengirim...' : 'Kirim Notif WA'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Histori Status */}
+                <div style={{ marginTop: '18px' }}>
+                  <h4 style={{ margin: '0 0 8px 0', fontSize: '0.95rem' }}>Riwayat Perubahan Status</h4>
+                  {studentHistory.length === 0 ? (
+                    <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
+                      {loadingDetail ? 'Memuat riwayat...' : 'Belum ada riwayat perubahan status.'}
+                    </p>
+                  ) : (
+                    <ul className="admin-history-list">
+                      {studentHistory.map((h) => (
+                        <li key={h.id} className="admin-history-item">
+                          <div>
+                            <strong>{h.previousStatus ? `${h.previousStatus} → ${h.newStatus}` : h.newStatus}</strong>
+                            <span style={{ color: '#64748b', marginLeft: '8px' }}>
+                              ({h.changedBy || 'Sistem'} &bull; {new Date(h.changedAt).toLocaleString('id-ID')})
+                            </span>
+                          </div>
+                          {h.changeNote && <div style={{ color: '#334155', marginTop: '2px' }}>{h.changeNote}</div>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
 
@@ -600,29 +1531,6 @@ const AdminDashboard = () => {
                 >
                   Tutup
                 </button>
-                {selectedStudent.status !== 'Diterima' ? (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      handleUpdateStatus(selectedStudent.id, 'Diterima');
-                      setSelectedStudent(null);
-                    }}
-                  >
-                    <IconCheck size={16} /> Terima Pendaftaran Ini
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={() => {
-                      handleUpdateStatus(selectedStudent.id, 'Menunggu');
-                      setSelectedStudent(null);
-                    }}
-                  >
-                    Reset ke Menunggu
-                  </button>
-                )}
               </div>
             </div>
           </div>

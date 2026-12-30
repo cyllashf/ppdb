@@ -1,27 +1,25 @@
 // src/pages/Registration.jsx
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { INSTITUTION } from '../data/dummyData';
-import { useAdminData } from '../context/AdminDataContext';
+import { usePublicData } from '../context/PublicDataContext';
+import { submitRegistration } from '../services/ppdbApi';
 import {
   IconPrinter,
   IconCheckCircle,
-  IconFileText,
-  IconSearch,
   IconShield,
   IconAlertCircle,
   IconArrowRight,
 } from '../components/Icons';
 
 const Registration = () => {
-  const { addStudent } = useAdminData();
+  const { institution: INSTITUTION, classes, isRegistrationOpen } = usePublicData();
   const [formData, setFormData] = useState({
-    // Bagian 1: Data Calon Siswa
+    // Bagian 1: Data Calon Peserta Didik
     studentName: '',
     nickname: '',
     nik: '',
     gender: 'Laki-laki',
-    birthPlace: 'Bandung',
+    birthPlace: 'Bogor',
     birthDate: '2021-06-15',
     program: 'RA Kelompok A',
 
@@ -32,22 +30,36 @@ const Registration = () => {
     parentJob: 'Karyawan Swasta',
     address: '',
 
-    // Bagian 3: Dokumen (Simulasi)
+    // Bagian 3: Dokumen (Metadata berkas)
     kkFile: '',
+    ktpFile: '',
     aktaFile: '',
-    fotoFile: '',
 
     // Bagian 4: Pernyataan
     agreeTerms: false,
   });
 
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSlip, setSubmittedSlip] = useState(null);
+
+  const ALLOWED_DOC_EXTENSIONS = /\.(pdf|jpe?g|png)$/i;
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
     if (type === 'file') {
-      const fileName = files && files[0] ? files[0].name : '';
+      const selectedFile = files && files[0] ? files[0] : null;
+      if (selectedFile && !ALLOWED_DOC_EXTENSIONS.test(selectedFile.name)) {
+        setFormData((prev) => ({ ...prev, [name]: '' }));
+        setErrors((prev) => ({
+          ...prev,
+          [name]: 'Format file harus PDF, JPG, atau PNG.',
+        }));
+        e.target.value = '';
+        return;
+      }
+      const fileName = selectedFile ? selectedFile.name : '';
       setFormData((prev) => ({ ...prev, [name]: fileName }));
     } else {
       setFormData((prev) => ({
@@ -59,14 +71,17 @@ const Registration = () => {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
+    if (submitError) {
+      setSubmitError('');
+    }
   };
 
   const validate = () => {
     const err = {};
-    if (!formData.studentName.trim()) err.studentName = 'Nama lengkap calon santri wajib diisi sesuai Akta.';
-    if (!formData.nickname.trim()) err.nickname = 'Nama panggilan calon santri wajib diisi.';
+    if (!formData.studentName.trim()) err.studentName = 'Nama lengkap calon peserta didik wajib diisi sesuai Akta.';
+    if (!formData.nickname.trim()) err.nickname = 'Nama panggilan calon peserta didik wajib diisi.';
     if (!formData.nik.trim()) {
-      err.nik = 'NIK calon santri wajib diisi.';
+      err.nik = 'NIK calon peserta didik wajib diisi.';
     } else if (!/^\d{16}$/.test(formData.nik.trim())) {
       err.nik = 'NIK harus terdiri dari 16 digit angka.';
     }
@@ -91,30 +106,71 @@ const Registration = () => {
     return Object.keys(err).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const formatReceiptDate = (isoDate) => {
+    if (!isoDate) {
+      return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) return isoDate;
+    return parsed.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
+
     if (!validate()) {
       window.scrollTo({ top: 180, behavior: 'smooth' });
       return;
     }
 
-    // Generate slip pendaftaran resmi (Simulasi)
-    const randomNum = Math.floor(10000 + Math.random() * 90000);
-    const slip = {
-      registrationId: `RAFI-2026-${randomNum}`,
-      date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
-      ...formData,
-    };
+    setIsSubmitting(true);
+    try {
+      const res = await submitRegistration({
+        studentName: formData.studentName.trim(),
+        nickname: formData.nickname.trim(),
+        nik: formData.nik.trim(),
+        gender: formData.gender,
+        birthPlace: formData.birthPlace.trim(),
+        birthDate: formData.birthDate,
+        program: formData.program,
+        fatherName: formData.fatherName.trim(),
+        motherName: formData.motherName.trim(),
+        parentPhone: formData.parentPhone.trim(),
+        parentJob: formData.parentJob.trim(),
+        address: formData.address.trim(),
+        kkFile: formData.kkFile || 'kk_lampiran.pdf',
+        aktaFile: formData.aktaFile || 'akta_lampiran.pdf',
+        agreeTerms: formData.agreeTerms,
+      });
 
-    setSubmittedSlip(slip);
-    if (addStudent) {
-      addStudent(slip);
+      const matchedClass = (classes || []).find(
+        (cls) => cls.apiValue === formData.program || cls.name === formData.program
+      );
+      const serverData = res?.data || {};
+      setSubmittedSlip({
+        ...formData,
+        ...serverData,
+        programLabel: matchedClass ? matchedClass.name : serverData.program || formData.program,
+        date: formatReceiptDate(serverData.date),
+      });
+      window.scrollTo({ top: 100, behavior: 'smooth' });
+    } catch (err) {
+      if (err?.errors && typeof err.errors === 'object') {
+        setErrors((prev) => ({ ...prev, ...err.errors }));
+      }
+      if (err?.errorCode === 'DUPLICATE_NIK') {
+        setErrors((prev) => ({ ...prev, nik: err.message }));
+      }
+      setSubmitError(err?.message || 'Gagal mengirim formulir pendaftaran. Silakan coba kembali.');
+      window.scrollTo({ top: 140, behavior: 'smooth' });
+    } finally {
+      setIsSubmitting(false);
     }
-    window.scrollTo({ top: 100, behavior: 'smooth' });
   };
 
   return (
-    <div className="page-container section">
+    <div className="page-container section page-soft-yellow">
       <div className="container-narrow">
         {/* Jika Formulir Berhasil Dikirim: Tampilkan Tanda Terima Resmi */}
         {submittedSlip ? (
@@ -150,7 +206,7 @@ const Registration = () => {
               </div>
 
               <div className="receipt-doc-title">
-                TANDA TERIMA PENDAFTARAN SANTRI BARU TA {INSTITUTION.year}
+                TANDA TERIMA PENDAFTARAN CALON PESERTA DIDIK BARU TA {INSTITUTION.year}
               </div>
 
               <div className="receipt-grid">
@@ -160,14 +216,14 @@ const Registration = () => {
                 <div className="receipt-label">Tanggal Masuk</div>
                 <div className="receipt-value">{submittedSlip.date}</div>
 
-                <div className="receipt-label">Nama Santri</div>
+                <div className="receipt-label">Nama Calon Peserta Didik</div>
                 <div className="receipt-value">{submittedSlip.studentName} ({submittedSlip.nickname})</div>
 
-                <div className="receipt-label">NIK Santri</div>
+                <div className="receipt-label">NIK Calon Peserta Didik</div>
                 <div className="receipt-value">{submittedSlip.nik}</div>
 
                 <div className="receipt-label">Jenjang / Kelas</div>
-                <div className="receipt-value">{submittedSlip.program}</div>
+                <div className="receipt-value">{submittedSlip.programLabel || submittedSlip.program}</div>
 
                 <div className="receipt-label">TTL</div>
                 <div className="receipt-value">{submittedSlip.birthPlace}, {submittedSlip.birthDate}</div>
@@ -183,23 +239,25 @@ const Registration = () => {
 
                 <div className="receipt-label">Status Awal</div>
                 <div className="receipt-value">
-                  <span className="status-badge badge-process">Diproses (Menunggu Verifikasi Berkas)</span>
+                  <span className="status-badge badge-process">
+                    {submittedSlip.status || 'Menunggu'} (Menunggu Verifikasi Berkas)
+                  </span>
                 </div>
               </div>
 
               <div className="box-highlight-pink" style={{ fontSize: '0.86rem', marginTop: 'var(--space-16)' }}>
                 <strong style={{ color: 'var(--color-accent-pink)' }}>Petunjuk Selanjutnya:</strong>
                 <p style={{ marginTop: '4px', marginBottom: 0 }}>
-                  Silakan simpan nomor <strong>{submittedSlip.registrationId}</strong>. Panitia akan memverifikasi berkas dan menghubungi nomor WhatsApp terdaftar untuk mengonfirmasi jadwal sesi observasi ramah anak.
+                  Silakan simpan nomor <strong>{submittedSlip.registrationId}</strong>. Panitia akan memeriksa berkas dan menghubungi nomor WhatsApp terdaftar untuk menyampaikan informasi hasil pendaftaran.
                 </p>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-32)' }}>
-                <div style={{ textAlign: 'center', width: '220px' }}>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Bandung, {submittedSlip.date}</div>
+                <div style={{ textAlign: 'center', width: '240px' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>Bogor, {submittedSlip.date}</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '50px' }}>Sekretariat Panitia PPDB</div>
                   <div style={{ fontWeight: 700, borderTop: '1px solid #000', paddingTop: '4px', fontSize: '0.85rem' }}>
-                    Panitia Penerimaan Santri
+                    Panitia Penerimaan Calon Peserta Didik
                   </div>
                 </div>
               </div>
@@ -217,13 +275,12 @@ const Registration = () => {
               </button>
 
               <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
-                <Link to="/status" className="btn btn-accent">
-                  <IconSearch size={18} />
-                  <span>Cek Status Pendaftaran</span>
+                <Link to="/" className="btn btn-outline">
+                  Kembali ke Beranda
                 </Link>
                 <button
                   type="button"
-                  className="btn btn-outline"
+                  className="btn btn-primary"
                   onClick={() => setSubmittedSlip(null)}
                 >
                   Isi Formulir Baru
@@ -256,9 +313,25 @@ const Registration = () => {
                 <strong>Petunjuk Pengisian:</strong>
               </div>
               <div style={{ fontSize: '0.85rem', marginLeft: '26px' }}>
-                Tanda bintang (<span style={{ color: 'var(--color-error)' }}>*</span>) menunjukkan kolom yang wajib diisi. Pastikan nomor kontak WhatsApp aktif agar panitia dapat menyampaikan jadwal observasi santri.
+                Tanda bintang (<span style={{ color: 'var(--color-error)' }}>*</span>) menunjukkan kolom yang wajib diisi. Pastikan nomor kontak WhatsApp aktif.
               </div>
             </div>
+
+            {!isRegistrationOpen && (
+              <div className="box-highlight-pink" style={{ marginBottom: 'var(--space-20)' }} role="alert">
+                <strong>Pendaftaran Online Sedang Ditutup Sementara:</strong>
+                <div style={{ fontSize: '0.88rem', marginTop: '4px' }}>
+                  Silakan hubungi sekretariat {INSTITUTION.name} di {INSTITUTION.phone} untuk informasi pembukaan gelombang berikutnya.
+                </div>
+              </div>
+            )}
+
+            {submitError && (
+              <div className="admin-error-box" role="alert" style={{ marginBottom: 'var(--space-20)' }}>
+                <IconAlertCircle size={18} color="#991b1b" />
+                <span>{submitError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} noValidate>
               {/* Bagian I: Data Calon Peserta Didik (Aksen Hijau) */}
@@ -273,7 +346,7 @@ const Registration = () => {
 
                 <div className="form-group">
                   <label className="form-label" htmlFor="studentName">
-                    Nama Lengkap Calon Santri <span className="required">*</span>
+                    Nama Lengkap Calon Peserta Didik <span className="required">*</span>
                   </label>
                   <input
                     id="studentName"
@@ -350,9 +423,19 @@ const Registration = () => {
                       value={formData.program}
                       onChange={handleChange}
                     >
-                      <option value="Kelompok Bermain (KB)">Kelompok Bermain (KB, Usia 3 – 4 Thn)</option>
-                      <option value="RA Kelompok A">RA Kelompok A (Usia 4 – 5 Thn)</option>
-                      <option value="RA Kelompok B">RA Kelompok B (Usia 5 – 6 Thn)</option>
+                      {classes && classes.length > 0 ? (
+                        classes.map((cls) => (
+                          <option key={cls.id || cls.name} value={cls.apiValue || cls.name}>
+                            {cls.name} ({cls.age})
+                          </option>
+                        ))
+                      ) : (
+                        <>
+                          <option value="Kelompok Bermain (KB)">Play Group (PG) (Usia 3 – 4 Tahun)</option>
+                          <option value="RA Kelompok A">Kelas A (Usia 4 – 5 Tahun)</option>
+                          <option value="RA Kelompok B">Kelas B (Usia 5 – 6 Tahun)</option>
+                        </>
+                      )}
                     </select>
                   </div>
                 </div>
@@ -367,7 +450,7 @@ const Registration = () => {
                       name="birthPlace"
                       type="text"
                       className={`input-field ${errors.birthPlace ? 'input-error' : ''}`}
-                      placeholder="Contoh: Bandung"
+                      placeholder="Contoh: Bogor"
                       value={formData.birthPlace}
                       onChange={handleChange}
                     />
@@ -448,7 +531,7 @@ const Registration = () => {
                       value={formData.parentPhone}
                       onChange={handleChange}
                     />
-                    <div className="form-helper">Digunakan panitia untuk menyampaikan informasi hasil seleksi dan jadwal observasi.</div>
+                    <div className="form-helper">Digunakan panitia untuk menyampaikan informasi terkait pendaftaran.</div>
                     {errors.parentPhone && <div className="form-error">{errors.parentPhone}</div>}
                   </div>
 
@@ -489,61 +572,87 @@ const Registration = () => {
               <div className="form-section card-top-pink">
                 <h3 className="form-section-title">
                   <span className="badge badge-pink">3</span>
-                  <span>Lampiran Berkas Persyaratan (Simulasi)</span>
+                  <span>Lampiran Berkas Persyaratan</span>
                 </h3>
                 <p className="form-section-desc">
-                  Unggah salinan dokumen pendukung dalam format gambar (JPG/PNG) atau PDF.
+                  Siapkan dan unggah salinan dokumen persyaratan berikut dalam format gambar (JPG/PNG) atau PDF.
                 </p>
 
-                <div className="grid grid-3">
-                  <div className="form-group">
+                <ol
+                  style={{
+                    margin: '0 0 var(--space-20) 20px',
+                    padding: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    fontSize: '0.94rem',
+                    lineHeight: 1.65,
+                    color: 'var(--color-text-main)',
+                  }}
+                >
+                  <li>Fotokopi Kartu Keluarga (KK).</li>
+                  <li>Fotokopi KTP orang tua.</li>
+                  <li>Akta kelahiran.</li>
+                </ol>
+
+                <div className="doc-upload-grid">
+                  <div className="doc-upload-card">
                     <label className="form-label" htmlFor="kkFile">
-                      Salinan Kartu Keluarga (KK)
+                      Berkas Kartu Keluarga (KK)
                     </label>
                     <input
                       id="kkFile"
                       name="kkFile"
                       type="file"
-                      className="input-field"
+                      className={`input-field doc-file-input ${errors.kkFile ? 'input-error' : ''}`}
                       onChange={handleChange}
-                      accept="image/*,application/pdf"
+                      accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
                     />
-                    <div className="form-helper">{formData.kkFile ? `Terpilih: ${formData.kkFile}` : 'Format: PDF atau JPG'}</div>
+                    <div className="form-helper doc-file-helper">
+                      {formData.kkFile ? `Terpilih: ${formData.kkFile}` : 'Format: PDF, JPG, atau PNG'}
+                    </div>
+                    {errors.kkFile && <div className="form-error">{errors.kkFile}</div>}
                   </div>
 
-                  <div className="form-group">
+                  <div className="doc-upload-card">
+                    <label className="form-label" htmlFor="ktpFile">
+                      Berkas KTP Orang Tua
+                    </label>
+                    <input
+                      id="ktpFile"
+                      name="ktpFile"
+                      type="file"
+                      className={`input-field doc-file-input ${errors.ktpFile ? 'input-error' : ''}`}
+                      onChange={handleChange}
+                      accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
+                    />
+                    <div className="form-helper doc-file-helper">
+                      {formData.ktpFile ? `Terpilih: ${formData.ktpFile}` : 'Format: PDF, JPG, atau PNG'}
+                    </div>
+                    {errors.ktpFile && <div className="form-error">{errors.ktpFile}</div>}
+                  </div>
+
+                  <div className="doc-upload-card">
                     <label className="form-label" htmlFor="aktaFile">
-                      Salinan Akta Kelahiran
+                      Berkas Akta Kelahiran
                     </label>
                     <input
                       id="aktaFile"
                       name="aktaFile"
                       type="file"
-                      className="input-field"
+                      className={`input-field doc-file-input ${errors.aktaFile ? 'input-error' : ''}`}
                       onChange={handleChange}
-                      accept="image/*,application/pdf"
+                      accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf"
                     />
-                    <div className="form-helper">{formData.aktaFile ? `Terpilih: ${formData.aktaFile}` : 'Format: PDF atau JPG'}</div>
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="fotoFile">
-                      Pas Foto Santri (3x4)
-                    </label>
-                    <input
-                      id="fotoFile"
-                      name="fotoFile"
-                      type="file"
-                      className="input-field"
-                      onChange={handleChange}
-                      accept="image/*"
-                    />
-                    <div className="form-helper">{formData.fotoFile ? `Terpilih: ${formData.fotoFile}` : 'Format: JPG atau PNG'}</div>
+                    <div className="form-helper doc-file-helper">
+                      {formData.aktaFile ? `Terpilih: ${formData.aktaFile}` : 'Format: PDF, JPG, atau PNG'}
+                    </div>
+                    {errors.aktaFile && <div className="form-error">{errors.aktaFile}</div>}
                   </div>
                 </div>
 
-                <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: 'var(--space-8)' }}>
-                  <em>Catatan: Pada tahap demonstrasi UI ini, berkas diproses secara lokal di browser Anda dan tidak disimpan di server pihak ketiga.</em>
+                <div style={{ fontSize: '0.84rem', color: 'var(--color-text-muted)', marginTop: 'var(--space-8)', lineHeight: 1.65 }}>
+                  <em>Catatan: Nama file berkas dicatat ke sistem PPDB untuk antrean verifikasi panitia.</em>
                 </div>
               </div>
 
@@ -570,8 +679,8 @@ const Registration = () => {
                 <Link to="/" className="btn btn-outline">
                   Kembali ke Beranda
                 </Link>
-                <button type="submit" className="btn btn-primary btn-lg">
-                  <span>Kirim Formulir Pendaftaran</span>
+                <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting || !isRegistrationOpen}>
+                  <span>{isSubmitting ? 'Mengirim Formulir...' : 'Kirim Formulir Pendaftaran'}</span>
                   <IconArrowRight size={18} />
                 </button>
               </div>

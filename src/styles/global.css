@@ -17,13 +17,18 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--color-background);
   color: var(--color-text-main);
-  line-height: 1.6;
+  line-height: 1.72;
+  letter-spacing: 0.005em;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   overflow-x: clip;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 #root {
@@ -46,9 +51,10 @@ body {
    TIPOGRAFI FORMAL INSTITUSI
    ========================================================================== */
 h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
   color: var(--color-primary-dark);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.32;
   letter-spacing: -0.015em;
 }
 
@@ -71,8 +77,9 @@ h4 { font-size: 1rem; }
 
 p {
   color: var(--color-text-main);
-  font-size: 0.9375rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  letter-spacing: 0.005em;
 }
 
 .text-muted {
@@ -303,6 +310,7 @@ p {
 }
 
 .brand-name {
+  font-family: var(--font-heading);
   font-size: 0.85rem;
   font-weight: 700;
   color: #FFFFFF;
@@ -803,20 +811,20 @@ p {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: var(--space-16);
+  padding: 20px;
   box-shadow: var(--shadow-card);
 }
 
 .card-spacious {
-  padding: var(--space-20);
+  padding: 24px;
 }
 
 @media (min-width: 640px) {
   .card {
-    padding: var(--space-24);
+    padding: 28px;
   }
   .card-spacious {
-    padding: var(--space-32);
+    padding: 36px;
   }
 }
 
@@ -1050,12 +1058,12 @@ textarea.input-field {
 .section-header {
   text-align: center;
   max-width: 720px;
-  margin: 0 auto var(--space-24) auto;
+  margin: 0 auto var(--space-32) auto;
 }
 
 @media (min-width: 640px) {
   .section-header {
-    margin: 0 auto var(--space-32) auto;
+    margin: 0 auto 40px auto;
   }
 }
 
@@ -1064,12 +1072,12 @@ textarea.input-field {
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: var(--space-8);
+  letter-spacing: 0.07em;
+  margin-bottom: 10px;
 }
 
 .section-header h2 {
-  margin-bottom: var(--space-8);
+  margin-bottom: 12px;
 }
 
 /* Institutional Hero Banner with Photo Background & Blur Overlay */
